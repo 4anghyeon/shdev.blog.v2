@@ -10,6 +10,7 @@ import { AnchorCopyButton } from "#/features/markdown/components/AnchorCopyButto
 import { Blockquote } from "#/features/markdown/components/BlockQuote";
 import { CodeBlock } from "#/features/markdown/components/CodeBlock";
 import { ExampleComponents } from "#/features/markdown/components/custom-components";
+import { SectionDivider } from "#/features/markdown/components/SectionDivider";
 import { ZoomableImage } from "#/features/markdown/components/ZoomableImage";
 import { BrushBorder } from "#/shared/components/BrushBorder";
 import { BrushDivider } from "#/shared/components/BrushDivider";
@@ -37,6 +38,14 @@ const alertVariants = cva(
   },
 );
 
+/** 같은 레벨에서 앞쪽에 h2가 하나라도 있는지 확인한다 */
+const hasPreviousH2 = (node: Element) => {
+  for (let prev = node.prev; prev; prev = prev.prev) {
+    if (prev instanceof Element && prev.name === "h2") return true;
+  }
+  return false;
+};
+
 type MarkdownProps = {
   markup: string;
   slug: string;
@@ -60,6 +69,9 @@ export function Markdown({ markup, slug, className }: MarkdownProps) {
         if (domName === "h2") {
           return (
             <div className="mt-14 mb-3">
+              {hasPreviousH2(domNode) && (
+                <SectionDivider className="mt-12 mb-20 lg:mt-20 lg:mb-28" />
+              )}
               <h2
                 id={domNode.attribs.id}
                 className="group flex scroll-m-20 items-center gap-1.5 font-bold text-2xl tracking-tight"
