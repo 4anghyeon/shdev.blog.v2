@@ -28,7 +28,13 @@ interface Catch {
 export function BugHunt() {
   const [catches, setCatches] = useState<Catch[]>([]);
   const [isHelpHidden, setIsHelpHidden] = useState(false);
+  const [isBugHighlighted, setIsBugHighlighted] = useState(false);
   const { isBugVisible, dismissBug } = useBugSpawn();
+
+  const handleHelpClick = () => {
+    setIsHelpHidden(true);
+    setIsBugHighlighted(true);
+  };
 
   const handleCatch = (point: Point) => {
     setIsHelpHidden(true);
@@ -41,6 +47,7 @@ export function BugHunt() {
 
   const handleBugDone = () => {
     setIsHelpHidden(false);
+    setIsBugHighlighted(false);
     dismissBug();
   };
 
@@ -52,10 +59,16 @@ export function BugHunt() {
     <div className="pointer-events-none fixed inset-0 z-45 overflow-hidden">
       <AnimatePresence>
         {isBugVisible && !isHelpHidden && (
-          <HelpRequest onDismiss={() => setIsHelpHidden(true)} />
+          <HelpRequest onDismiss={handleHelpClick} />
         )}
       </AnimatePresence>
-      {isBugVisible && <Bug onCatch={handleCatch} onDone={handleBugDone} />}
+      {isBugVisible && (
+        <Bug
+          isHighlighted={isBugHighlighted}
+          onCatch={handleCatch}
+          onDone={handleBugDone}
+        />
+      )}
       {catches.map(({ id, point, message }) => (
         <div key={id}>
           <Splat point={point} />

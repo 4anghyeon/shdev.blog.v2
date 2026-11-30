@@ -30,6 +30,7 @@ const MAX_FRAME_DELTA_MS = 50;
 const CLICK_GUARD_MS = 350;
 
 interface BugProps {
+  isHighlighted: boolean;
   onCatch: (point: Point) => void;
   onDone: () => void;
 }
@@ -37,8 +38,9 @@ interface BugProps {
 /**
  * 무작위 종류로 화면 밖에서 날아 들어와 돌아다니다가, 잡히지 않으면 일정 시간 뒤 화면 밖으로 도망가는 날벌레.
  * 잡혔거나 도망쳐서 더 이상 화면에 둘 필요가 없으면 `onDone`을 부른다.
+ * `isHighlighted`가 켜지면 위치를 찾기 쉽도록 주변에 퍼져 나가는 고리를 띄운다.
  */
-export function Bug({ onCatch, onDone }: BugProps) {
+export function Bug({ isHighlighted, onCatch, onDone }: BugProps) {
   const [isCaught, setIsCaught] = useState(false);
   const [species] = useState(pickSpecies);
   const x = useMotionValue(-100);
@@ -154,11 +156,22 @@ export function Bug({ onCatch, onDone }: BugProps) {
       style={{ x, y }}
       onPointerDown={handlePointerDown}
     >
+      {!isCaught && isHighlighted && <HighlightRing />}
       {!isCaught && (
         <motion.div className="text-ink-strong" style={{ rotate }}>
           <BugShape species={species} />
         </motion.div>
       )}
     </motion.button>
+  );
+}
+
+/** 날벌레를 중심으로 고리가 반복해서 퍼져 나가며 사라지게 한다. */
+function HighlightRing() {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute inset-0 m-auto size-8 animate-ping rounded-full border-2 border-seal"
+    />
   );
 }
