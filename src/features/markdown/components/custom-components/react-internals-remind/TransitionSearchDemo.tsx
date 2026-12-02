@@ -66,7 +66,7 @@ export function TransitionSearchDemo() {
   };
 
   return (
-    <div className="space-y-4 rounded-lg border border-line-subtle bg-paper-raised p-5 text-sm">
+    <div className="hanji space-y-4 rounded-xs border border-line bg-paper p-5 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <label className="flex items-center gap-2 text-ink text-xs">
           <input
@@ -76,7 +76,7 @@ export function TransitionSearchDemo() {
           />
           setFilter를 startTransition으로 감싸기
         </label>
-        <span className="font-mono text-ink-faint text-xs">
+        <span className="font-ubuntu-mono text-ink-faint text-xs">
           상품 {ITEM_COUNT}개, 개당 {ITEM_RENDER_MS}ms
         </span>
       </div>
@@ -86,7 +86,7 @@ export function TransitionSearchDemo() {
           value={query}
           onChange={(e) => handleChange(e.target.value)}
           placeholder="상품 검색"
-          className="w-full rounded-md border border-line bg-paper-solid px-3 py-2 text-ink-strong outline-none focus:border-pigment-indigo"
+          className="w-full rounded-xs border border-line bg-paper-solid px-3 py-2 text-ink-strong outline-none focus:border-ink-faint"
         />
         <span
           className={

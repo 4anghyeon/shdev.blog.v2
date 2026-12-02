@@ -57,7 +57,7 @@ export function StreamingBoundaryStepper() {
   const current = STEPS[step];
 
   return (
-    <div className="space-y-4 rounded-lg border border-line-subtle bg-paper-raised p-5 text-sm">
+    <div className="hanji space-y-4 rounded-xs border border-line bg-paper p-5 text-sm">
       <div>
         <p className="font-semibold text-ink-strong">{current.title}</p>
         <p className="mt-1 text-ink text-xs leading-relaxed">
@@ -66,12 +66,14 @@ export function StreamingBoundaryStepper() {
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
-        <pre className="overflow-x-auto rounded-md border border-line bg-paper p-3 font-mono text-ink text-xs leading-relaxed">
+        <pre className="overflow-x-auto rounded-xs border border-line bg-paper-solid p-3 font-ubuntu-mono text-ink text-xs leading-relaxed">
           {current.html}
         </pre>
 
-        <div className="rounded-md border border-line bg-paper-solid p-3">
-          <p className="mb-2 font-mono text-ink-faint text-xs">브라우저 화면</p>
+        <div className="rounded-xs border border-line bg-paper-solid p-3">
+          <p className="mb-2 font-ubuntu-mono text-ink-faint text-xs">
+            브라우저 화면
+          </p>
           <p className="font-bold text-ink-strong">상품 목록</p>
           {current.preview !== "content" && (
             <p className="mt-2 animate-pulse text-ink-muted text-xs">
@@ -85,7 +87,7 @@ export function StreamingBoundaryStepper() {
             </ul>
           )}
           {current.preview === "both" && (
-            <p className="mt-3 rounded border border-line border-dashed p-2 text-ink-faint text-xs">
+            <p className="mt-3 rounded-xs border border-line p-2 text-ink-faint text-xs">
               숨겨진 div#S:0 (아직 보이지 않음)
             </p>
           )}

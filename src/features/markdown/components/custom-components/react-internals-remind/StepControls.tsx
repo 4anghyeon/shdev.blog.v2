@@ -7,7 +7,7 @@ type StepControlsProps = {
 /** 단계형 예제에서 공통으로 쓰는 이전/다음 버튼 */
 export function StepControls({ step, total, onChange }: StepControlsProps) {
   const buttonClass =
-    "rounded-md border border-line px-3 py-1.5 text-ink text-xs transition-colors hover:bg-paper-hover disabled:cursor-not-allowed disabled:opacity-40";
+    "hanji rounded-xs border border-line bg-paper px-3 py-1.5 text-ink text-xs transition-colors hover:border-ink-faint hover:bg-paper-hover hover:text-ink-strong disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
     <div className="flex items-center justify-between gap-3">
@@ -19,7 +19,7 @@ export function StepControls({ step, total, onChange }: StepControlsProps) {
       >
         이전
       </button>
-      <span className="font-mono text-ink-muted text-xs">
+      <span className="font-ubuntu-mono text-ink-muted text-xs">
         {step + 1} / {total}
       </span>
       <button

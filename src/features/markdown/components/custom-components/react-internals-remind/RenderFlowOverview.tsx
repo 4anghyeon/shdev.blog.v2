@@ -30,7 +30,7 @@ function StepGroup({ title, steps, highlighted = false }: StepGroupProps) {
   return (
     <section
       className={cn(
-        "rounded-md border border-dashed p-3 sm:p-4",
+        "rounded-xs border p-3 sm:p-4",
         highlighted ? "border-seal-line bg-seal-surface" : "border-line-subtle",
       )}
     >
@@ -52,10 +52,10 @@ function StepGroup({ title, steps, highlighted = false }: StepGroupProps) {
             )}
             <div
               className={cn(
-                "min-w-0 flex-1 rounded-md border px-2 py-2 text-center",
+                "min-w-0 flex-1 rounded-xs border px-2 py-2 text-center",
                 highlighted
                   ? "border-seal-line bg-paper-solid"
-                  : "border-line bg-paper",
+                  : "border-line bg-paper-solid",
               )}
             >
               <p className="break-keep font-semibold text-ink-strong">
@@ -73,11 +73,11 @@ function StepGroup({ title, steps, highlighted = false }: StepGroupProps) {
 /** 서버 렌더링과 클라이언트 렌더링의 시작 구간, 그 뒤 반복되는 렌더와 커밋 구간을 보여준다 */
 export function RenderFlowOverview() {
   return (
-    <div className="rounded-lg border border-line-subtle bg-paper-raised p-3 text-sm sm:p-5">
+    <div className="hanji rounded-xs border border-line bg-paper p-3 text-sm sm:p-5">
       <div className="grid gap-2 sm:grid-cols-[3fr_1fr]">
-        <StepGroup title="서버 사이드 렌더링" steps={SERVER_RENDERING_STEPS} />
+        <StepGroup title="서버 렌더링을 쓸 때" steps={SERVER_RENDERING_STEPS} />
         <StepGroup
-          title="클라이언트 사이드 렌더링"
+          title="클라이언트 렌더링일 때"
           steps={CLIENT_RENDERING_STEPS}
         />
       </div>

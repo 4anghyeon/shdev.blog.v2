@@ -17,7 +17,7 @@ export function HookSlotsDemo() {
     : ["useState", "useRef", "useMemo"];
 
   return (
-    <div className="space-y-4 rounded-lg border border-line-subtle bg-paper-raised p-5 text-xs">
+    <div className="hanji space-y-4 rounded-xs border border-line bg-paper p-5 text-xs">
       <label className="flex items-center gap-2 text-ink">
         <input
           type="checkbox"
@@ -28,7 +28,7 @@ export function HookSlotsDemo() {
         건너뛴다)
       </label>
 
-      <div className="grid grid-cols-[auto_1fr_1fr] items-center gap-x-3 gap-y-1.5 font-mono">
+      <div className="grid grid-cols-[auto_1fr_1fr] items-center gap-x-3 gap-y-1.5 font-ubuntu-mono">
         <span />
         <span className="text-ink-muted">첫 렌더에 저장된 슬롯</span>
         <span className="text-ink-muted">이번 렌더의 호출</span>
@@ -38,14 +38,13 @@ export function HookSlotsDemo() {
           return (
             <div key={slot} className="contents">
               <span className="text-ink-faint">#{index + 1}</span>
-              <span className="rounded border border-line bg-paper px-2 py-1 text-ink">
+              <span className="rounded-xs border border-line bg-paper-solid px-2 py-1 text-ink">
                 {slot}
               </span>
               <span
                 className={cn(
-                  "rounded border px-2 py-1",
-                  call === undefined &&
-                    "border-line-subtle border-dashed text-ink-faint",
+                  "rounded-xs border px-2 py-1",
+                  call === undefined && "border-line-subtle text-ink-faint",
                   call !== undefined &&
                     !isMismatch &&
                     "border-pigment-celadon text-pigment-celadon",

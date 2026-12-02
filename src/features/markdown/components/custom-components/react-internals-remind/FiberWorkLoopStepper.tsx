@@ -53,10 +53,10 @@ export function FiberWorkLoopStepper() {
 
   const getNodeClass = (id: string) => {
     if (id === nodeId && phase === "begin") {
-      return "border-pigment-celadon bg-pigment-celadon/15 text-ink-strong";
+      return "border-pigment-celadon bg-paper-solid text-ink-strong";
     }
     if (id === nodeId) {
-      return "border-pigment-ochre bg-pigment-ochre/15 text-ink-strong";
+      return "border-pigment-ochre bg-paper-solid text-ink-strong";
     }
     if (isCompleted(id)) {
       return "border-line-subtle text-ink-faint line-through";
@@ -65,15 +65,15 @@ export function FiberWorkLoopStepper() {
   };
 
   return (
-    <div className="space-y-4 rounded-lg border border-line-subtle bg-paper-raised p-5 text-sm">
+    <div className="hanji space-y-4 rounded-xs border border-line bg-paper p-5 text-sm">
       <div className="grid gap-4 md:grid-cols-[1fr_auto]">
-        <ul className="space-y-1.5 font-mono text-xs">
+        <ul className="space-y-1.5 font-ubuntu-mono text-xs">
           {NODES.map((node) => (
             <li
               key={node.id}
               style={{ marginLeft: node.depth * 20 }}
               className={cn(
-                "w-fit rounded border px-2.5 py-1 transition-colors",
+                "w-fit rounded-xs border px-2.5 py-1 transition-colors",
                 getNodeClass(node.id),
               )}
             >
@@ -86,10 +86,10 @@ export function FiberWorkLoopStepper() {
           <p>
             <span
               className={cn(
-                "rounded px-1.5 py-0.5 font-mono font-semibold",
+                "rounded-xs px-1.5 py-0.5 font-semibold font-ubuntu-mono",
                 phase === "begin"
-                  ? "bg-pigment-celadon/15 text-pigment-celadon"
-                  : "bg-pigment-ochre/15 text-pigment-ochre",
+                  ? "bg-paper-solid text-pigment-celadon"
+                  : "bg-paper-solid text-pigment-ochre",
               )}
             >
               {phase === "begin" ? "beginWork" : "completeWork"}

@@ -38,7 +38,7 @@ export function References({ items }: ReferencesProps) {
                   {description}
                 </span>
               )}
-              <span className="truncate font-mono text-[9px] text-ink-faint">
+              <span className="truncate font-ubuntu-mono text-[9px] text-ink-faint">
                 {item.hostname ?? "도서"}
               </span>
             </span>
