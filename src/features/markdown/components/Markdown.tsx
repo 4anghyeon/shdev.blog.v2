@@ -46,6 +46,15 @@ const hasPreviousH2 = (node: Element) => {
   return false;
 };
 
+/** 노드 아래의 모든 텍스트를 이어 붙여 반환한다 */
+const getTextContent = (node: Element["children"][number]): string => {
+  if ("data" in node) return node.data;
+  if ("children" in node) {
+    return node.children.map(getTextContent).join("");
+  }
+  return "";
+};
+
 type MarkdownProps = {
   markup: string;
   slug: string;
@@ -251,9 +260,7 @@ export function Markdown({ markup, slug, className }: MarkdownProps) {
             const pathnameMatch = meta.match(/pathname="([^"]+)"/);
             const pathname = pathnameMatch?.[1];
 
-            const code = codeElement.children
-              .map((c) => ("data" in c ? c.data : ""))
-              .join("");
+            const code = getTextContent(codeElement);
 
             return (
               <div className="my-5">
