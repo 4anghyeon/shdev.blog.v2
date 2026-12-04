@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { CodeCopyButton } from "#/features/markdown/components/CodeCopyButton";
 import { getLangExtension } from "#/features/markdown/utils/langauge-extension";
 import { cn } from "#/shared/lib/tailwind";
@@ -18,6 +18,7 @@ export function CodeBlock({
   className,
   children,
 }: CodeBlockProps) {
+  const contentRef = useRef<HTMLDivElement>(null);
   const filename = pathname
     ? `${pathname}.${getLangExtension(language)}`
     : undefined;
@@ -37,8 +38,11 @@ export function CodeBlock({
           {getLangExtension(language)}
         </span>
       )}
-      <div className="relative text-sm [&>pre]:m-0 [&>pre]:max-h-120 [&>pre]:overflow-x-auto [&>pre]:p-4">
-        <CodeCopyButton code={code} />
+      <div
+        ref={contentRef}
+        className="relative text-sm [&>pre]:m-0 [&>pre]:max-h-120 [&>pre]:overflow-x-auto [&>pre]:p-4"
+      >
+        <CodeCopyButton code={code} contentRef={contentRef} />
         {children}
       </div>
     </div>
