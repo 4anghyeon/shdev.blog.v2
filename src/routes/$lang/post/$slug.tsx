@@ -224,12 +224,12 @@ function BlogPost() {
             </div>
           </div>
         </BrushBorder>
-        <SeriesListByPost series={post.series} slug={post.slug} />
         <Markdown markup={markup} slug={slug} className="prose" />
         <References items={post.references} />
         <PostEndSeal key={slug} />
         <RelatedPosts posts={related} />
-        <PostNavigation prev={prev} next={next} />
+        <SeriesListByPost series={post.series} slug={post.slug} />
+        <PostNavigation prev={prev} next={next} className="mt-8" />
         <AllListLink className="mt-8" />
         <ClientOnly>
           <GiscusComment />

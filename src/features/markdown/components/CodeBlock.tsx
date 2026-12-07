@@ -30,11 +30,11 @@ export function CodeBlock({
       )}
     >
       {filename ? (
-        <div className="hanji cursor-default border-line-subtle border-b bg-paper px-4 py-1.5 font-mono text-ink-muted text-xs">
+        <div className="hanji cursor-default border-line-subtle border-b bg-paper px-4 py-1.5 font-ubuntu-mono text-ink-muted text-xs">
           {filename}
         </div>
       ) : (
-        <span className="absolute -top-2 right-4 z-1 cursor-default bg-background px-2 font-mono text-ink-faint text-xs group-hover:opacity-0">
+        <span className="absolute -top-2 right-4 z-1 cursor-default bg-background px-2 font-ubuntu-mono text-ink-faint text-xs group-hover:opacity-0">
           {getLangExtension(language)}
         </span>
       )}
