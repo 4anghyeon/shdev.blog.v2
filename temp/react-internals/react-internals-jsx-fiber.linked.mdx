@@ -1,0 +1,404 @@
+---
+title: 'React 내부 이해하기 1 - JSX와 Fiber'
+description: 'JSX가 반환하는 React 엘리먼트와, React가 렌더 사이에 상태와 DOM을 들고 있는 Fiber를 facebook/react 소스로 따라가 본다.'
+published: '2026-12-01'
+tags: ['React']
+series: 'react-internals'
+---
+
+
+프론트엔드 개발자라면 React가 내부에서 어떻게 동작하는지 한 번쯤은 찾아 읽어 봤을 것이다. 가상 DOM이 어쩌구.. Fiber가 저쩌구..
+
+나도 여러 아티클을 읽고 그 당시에는 이해했다고 생각했지만, 막상 누군가에게 설명하려고 하면 말이 바로 나오지 않았다.
+
+React의 내부 로직은 마냥 쉽지 않다. 그런 복잡한 내용을 다른 사람의 언어로만 읽다 보니 머릿속에 남지 않았던 것 같다. 그래서 이번에는 그동안 미뤄 왔던 일을 해 보려고 한다. 바로 바로... React 내부 동작을 직접 정리해 보는 것이다.
+
+## 전체 흐름
+
+이 시리즈에서 따라갈 흐름을 그려 보면 아래와 같다. JSX가 만드는 React 엘리먼트와, 렌더 사이에 정보를 남겨 두는 Fiber 트리를 먼저 본다. 그다음 업데이트가 일어났을 때 렌더가 예약되고, 렌더 단계와 커밋 단계를 거쳐 화면에 반영되기까지를 차례로 따라간다.
+
+<RenderFlowOverview></RenderFlowOverview>
+
+각 구간에서 실제로 어떤 코드가 실행되는지 [facebook/react](https://github.com/facebook/react) 저장소를 따라가 보자.
+
+> [!NOTE]
+> 이 글에서 인용한 코드는 main 브랜치(19.3.0 개발 버전) 기준이며, 흐름에 필요한 부분만 남기고 간략화했다.
+
+## JSX와 React 엘리먼트
+
+JSX(JavaScript XML)는 자바스크립트 코드 안에 트리 구조를 XML과 비슷한 형태로 표현하는 문법이다. ECMAScript 표준에 포함된 문법이 아니기 때문에, JSX가 들어간 코드를 브라우저나 Node.js에서 그대로 실행하면 문법 에러가 발생한다. 그래서 코드가 실행되기 전에 Babel, TypeScript, SWC 같은 트랜스파일러가 JSX를 일반 자바스크립트 함수 호출로 바꿔 둔다.
+
+즉, **JSX 문법을 함수 호출로 바꾸는 건 React가 아니라 컴파일러다.** React는 그렇게 바뀐 함수가 실행될 때부터 관여한다. JSX 문법 자체는 [JSX란 무엇일까?](/ko/post/what-is-jsx)에서 다뤘으니, 여기서는 JSX가 무엇을 반환하는지에 집중해 보자.
+
+### JSX가 반환하는 것
+
+```tsx
+<h2 className="title">상품 목록</h2>
+
+// 컴파일 결과
+jsx('h2', { className: 'title', children: '상품 목록' })
+
+// 반환값
+{
+  $$typeof: Symbol.for('react.transitional.element'),
+  type: 'h2',
+  key: null,
+  ref: null,
+  props: { className: 'title', children: '상품 목록' },
+}
+```
+
+JSX는 결국 **React 엘리먼트라는 평범한 객체**를 반환한다. DOM 노드도 아니고, 화면에 무언가를 그리지도 않는다. "여기에 이런 `h2`가 있었으면 좋겠다"는 설명일 뿐이다.
+
+컴포넌트를 쓰는 JSX도 마찬가지다.
+
+```tsx pathname="product-list"
+function ProductList({ products }) {
+  return (
+    <ul>
+      {products.map((product) => (
+        <ProductItem key={product.id} product={product} />
+      ))}
+    </ul>
+  )
+}
+```
+
+`ProductList`가 반환하는 값은 React 엘리먼트 객체로 이루어진 트리다. 각 React 엘리먼트의 `type`과 `key`만 그려 보면 다음과 같다.
+
+<ElementTreeDiagram></ElementTreeDiagram>
+
+<details>
+  <summary>실제 객체 모양 보기</summary>
+
+```js
+{
+  $$typeof: Symbol.for('react.transitional.element'),
+  type: 'ul',
+  key: null,
+  ref: null,
+  props: {
+    children: [
+      {
+        $$typeof: Symbol.for('react.transitional.element'),
+        type: ProductItem, // [!code highlight]
+        key: 'p1',
+        ref: null,
+        props: { product: { id: 'p1', name: '무선 키보드' } },
+      },
+      // ...
+    ],
+  },
+}
+```
+
+</details>
+
+여기서 중요한 점은 **`type`에 `ProductItem` 함수 자체가 들어 있다는 것**이다. JSX를 평가했다고 `ProductItem`이 호출되지는 않는다. React 엘리먼트는 "이 자리에 `ProductItem`을 이 props로 그려 달라"는 요청만 담고 있고, 실제로 언제 호출할지는 React가 렌더 단계에서 정한다. 컴포넌트는 화면 설명서를 반환하는 함수이고, 그 설명서를 읽고 실행하는 쪽이 React인 셈이다.
+
+또 하나, **`key`는 props 안이 아니라 React 엘리먼트의 필드로 따로 저장된다.** 그래서 컴포넌트 안에서 `props.key`를 읽으면 `undefined`이고, 이 값은 뒤에서 볼 재조정 단계에서 Fiber를 재사용할지 판단하는 데 쓰인다.
+
+### 변환에 쓰이는 함수
+
+JSX가 바뀌는 함수는 상황에 따라 조금씩 다르지만, 모두 같은 모양의 React 엘리먼트를 반환한다.
+
+| 함수 | 쓰이는 곳 |
+| --- | --- |
+| `jsx` | 자식이 없거나 하나일 때. `map`의 결과 배열도 자식 하나로 본다 |
+| `jsxs` | JSX에 자식을 여러 개 나열했을 때 |
+| `jsxDEV` | 개발 모드용. 경고와 검사가 추가된 버전 |
+| `createElement` | React 17 이전의 변환 방식. JSX를 쓰는 파일마다 `React`를 import해야 했던 이유 |
+
+`<></>`도 특별한 문법이 아니다. `Fragment`, 즉 `Symbol.for('react.fragment')`를 `type`으로 쓰는 React 엘리먼트가 된다.
+
+### React 엘리먼트가 전달되는 방식
+
+그렇다면 앞에서 본 `ProductList`의 React 엘리먼트 트리는 React에 어떻게 전달될까.
+
+답은 단순하다. **React가 컴포넌트를 함수로 직접 호출하고, 그 반환값을 받을 뿐이다.** 컴포넌트를 호출하는 코드는 `renderWithHooks` 안에 있다.
+
+```js pathname="packages/react-reconciler/src/ReactFiberHooks"
+export function renderWithHooks(current, workInProgress, Component, props, secondArg, nextRenderLanes) {
+  // ...
+  let children = Component(props, secondArg); // [!code highlight]
+  // ...
+  return children;
+}
+```
+
+예제에서는 `Component`가 `ProductList`다. `ProductList`의 본문이 실행되는 동안 컴파일된 `jsx()` 호출들이 차례로 실행되면서 React 엘리먼트 객체가 만들어지고, `ProductList`가 그 객체를 반환하면 `children` 변수에 그대로 담긴다. 평소에 함수를 호출하고 결과를 변수에 담는 것과 다르지 않다.
+
+JSX 하나가 화면이 되기까지 관여하는 쪽을 나눠 보면 이렇다. 빌드 시점에는 컴파일러가 JSX를 `jsx()` 호출로 바꾼다. 런타임에는 `react` 패키지의 `jsx()`가 React 엘리먼트 객체를 만들고, React의 reconciler(`react-reconciler`)가 컴포넌트를 호출해 그 객체를 받는다. React 엘리먼트를 만드는 `jsx()` 호출은 reconciler가 건 컴포넌트 호출 안에서 일어나고, 만들어진 객체는 그 호출의 반환값으로 reconciler에게 돌아간다.
+
+<ElementCallFlow></ElementCallFlow>
+
+React 엘리먼트의 `type`에 들어 있는 `ProductItem`은 메모리에 있는 함수를 가리키는 참조다. reconciler는 나중에 `ProductItem` 차례가 오면 이 참조를 꺼내 같은 방식으로 호출한다. React 엘리먼트가 Fiber로 옮겨지고 `ProductItem`이 호출되기까지의 전체 흐름은 [렌더 단계](/ko/post/react-internals-render-phase#렌더-단계)에서 다시 따라가 본다.
+
+서버 컴포넌트를 쓰면 이야기가 조금 달라진다. 서버 컴포넌트는 서버에서 실행되고, 그 결과를 네트워크를 통해 브라우저로 보내야 한다. 그런데 서버와 브라우저는 서로 다른 컴퓨터라 메모리를 함께 쓸 수 없다. 그래서 React 엘리먼트 트리를 문자열로 바꿔서 보내는데, 이 과정을 직렬화라고 한다. API 응답을 보낼 때 `JSON.stringify`로 객체를 문자열로 만드는 것과 비슷하다.
+
+문제는 함수다. 함수가 든 객체를 `JSON.stringify`에 넣으면 함수만 빠져 버리듯이, 함수는 문자열로 옮길 수 없다. 그래서 React는 컴포넌트 종류에 따라 다르게 보낸다.
+
+- **서버 컴포넌트**는 서버에서 미리 호출해 두고, 함수 대신 호출 결과인 React 엘리먼트만 보낸다.
+- **클라이언트 컴포넌트**는 함수 대신 "`search-box.tsx` 파일의 `SearchBox`를 쓰면 된다" 같은 위치 정보만 보낸다. 브라우저는 내려받은 자바스크립트 번들에서 그 함수를 찾아 쓴다.
+
+서버 컴포넌트에서 클라이언트 컴포넌트로 `onClick` 같은 함수를 props로 넘기면 에러가 나는 것도 같은 이유다. 함수는 문자열로 보낼 방법이 없다. 이렇게 문자열로 바꾼 결과가 실제로 어떻게 생겼는지는 4편의 [RSC 페이로드](/ko/post/react-internals-commit-hook-ssr#rsc-페이로드)에서 다시 살펴본다.
+
+다시 브라우저로 돌아와 보자. 컴포넌트는 렌더할 때마다 다시 호출되고, 그때마다 `jsx()`도 다시 실행된다. 즉, **React 엘리먼트는 렌더할 때마다 새로 만들어졌다가 버려지는 일회용 객체다.** 그런데 `useState`로 만든 상태나 화면에 붙어 있는 DOM 노드는 렌더가 몇 번 일어나도 그대로 남아 있어야 한다. 버려지는 React 엘리먼트 대신 이런 정보를 들고 있는 것이 바로 Fiber다.
+
+## Fiber
+
+React 공식 문서는 React 16에서 새로 작성된 재조정 엔진을 Fiber라고 부른다. 그리고 React 소스 코드에서는 이 엔진이 다루는 작업 단위 객체의 타입 이름도 `Fiber`다. 이 섹션에서는 먼저 이 엔진이 왜 필요했는지 보고, 그다음 객체로서의 Fiber를 살펴보자.
+
+### Fiber가 등장한 이유
+
+React 16 이전의 reconciler는 트리를 재귀로 처리했다. 개념만 코드로 옮기면 이런 모양이다.
+
+```js pathname="개념 코드"
+function reconcile(element) {
+  // 이전 결과와 비교하는 작업
+  element.props.children.forEach(reconcile);
+}
+```
+
+재귀는 자바스크립트 콜 스택 위에서 돈다. 한번 `reconcile`을 호출하면 가장 깊은 자식까지 내려갔다가 다시 올라와 콜 스택이 빌 때까지 멈출 수 없다. 그동안 브라우저는 다른 일을 할 수 없으니, 트리가 크면 입력이 밀리고 애니메이션이 끊기게 된다.
+
+Fiber는 이 작업을 잘게 나눠서 중간에 멈출 수 있게 만들려고 등장했다. 방법은 콜 스택에 맡기던 일을 React가 직접 관리하는 것이다. 처리할 작업을 객체로 만들어 메모리에 두고, 반복문으로 하나씩 꺼내 처리한다.
+
+```js pathname="개념 코드"
+let next = rootFiber;
+while (next !== null && !shouldYield()) {
+  next = performUnitOfWork(next); // 하나를 처리하고 다음 작업을 반환한다
+}
+```
+
+이렇게 하면 `next` 하나만 기억해 두고 언제든 멈췄다가, 다음에 같은 자리에서 이어 갈 수 있다. 멈추는 것뿐 아니라 하던 작업을 버리거나, 더 급한 작업을 먼저 처리하는 것도 가능해진다. 실제 작업 루프 코드는 [렌더 단계](/ko/post/react-internals-render-phase#렌더-단계)에서 다시 본다.
+
+### Fiber 객체
+
+React 소스에서 Fiber 타입 정의 바로 위에는 이런 설명이 달려 있다.
+
+```js pathname="packages/react-reconciler/src/ReactInternalTypes"
+// A Fiber is work on a Component that needs to be done or was done. There can
+// be more than one per component.
+export type Fiber = {
+  // ...
+};
+```
+
+**Fiber는 컴포넌트 하나에 대해 해야 할 작업, 또는 이미 끝낸 작업을 담은 객체다.** 앞에서 본 React 엘리먼트 하나당 Fiber 하나가 만들어진다. 다만 React 엘리먼트와 달리 렌더가 끝나도 버려지지 않는다.
+
+Fiber가 들고 있는 정보는 React 엘리먼트에서 가져온 것과 Fiber만 갖는 것으로 나뉜다.
+
+| 필드 | 출처 | 의미 |
+| --- | --- | --- |
+| `type`, `key` | React 엘리먼트 | 무엇을 그릴지. 재사용 여부를 판단하는 기준 |
+| `pendingProps` | React 엘리먼트 | 이번 렌더에 들어온 props |
+| `stateNode` | Fiber | 연결된 실제 DOM 노드 |
+| `memoizedProps`, `memoizedState` | Fiber | 지난 렌더의 props와 상태(Hook 목록) |
+| `child`, `sibling`, `return` | Fiber | 트리에서의 위치 |
+| `flags`, `subtreeFlags` | Fiber | 커밋 때 처리할 DOM 변경 |
+| `lanes`, `childLanes` | Fiber | 남은 업데이트의 우선순위 |
+| `alternate` | Fiber | 반대편 트리에 있는 짝 |
+
+React 엘리먼트는 "이번에는 이렇게 그려 달라"는 요청만 담고 버려지고, 렌더 사이에 남아야 하는 상태, DOM 노드, 처리할 작업은 모두 Fiber에 쌓인다.
+
+<details>
+  <summary>FiberNode 생성자 보기</summary>
+
+```js pathname="packages/react-reconciler/src/ReactFiber"
+function FiberNode(tag, pendingProps, key, mode) {
+  this.tag = tag;
+  this.key = key;
+  this.elementType = null;
+  this.type = null;
+  this.stateNode = null;
+
+  this.return = null;
+  this.child = null;
+  this.sibling = null;
+  this.index = 0;
+
+  this.ref = null;
+  this.refCleanup = null;
+
+  this.pendingProps = pendingProps;
+  this.memoizedProps = null;
+  this.updateQueue = null;
+  this.memoizedState = null;
+  this.dependencies = null;
+  this.mode = mode;
+
+  this.flags = NoFlags;
+  this.subtreeFlags = NoFlags;
+  this.deletions = null;
+
+  this.lanes = NoLanes;
+  this.childLanes = NoLanes;
+
+  this.alternate = null;
+  // ...
+}
+```
+</details>
+
+### Fiber 트리의 구조와 순회
+
+Fiber에는 자식 배열이 없다. 대신 세 개의 포인터로 트리를 이룬다. `ProductList` 예제의 Fiber 트리를 그려 보면 다음과 같다.
+
+<FiberPointerTree></FiberPointerTree>
+
+부모는 첫째 자식만 `child`로 알고, 나머지 자식은 `sibling`을 따라가야 찾을 수 있다. 모든 Fiber는 `return`으로 부모를 가리킨다.
+
+즉, 한 부모의 자식들은 `child`에서 시작해 `sibling`으로 이어지는 **단일 연결 리스트**를 이룬다.
+
+```js pathname="packages/react-reconciler/src/ReactInternalTypes"
+export type Fiber = {
+  // ...
+  return: Fiber | null,
+
+  // Singly Linked List Tree Structure.
+  child: Fiber | null,
+  sibling: Fiber | null,
+  index: number,
+  // ...
+};
+```
+
+다음에 처리할 Fiber를 찾는 규칙은 단순하다. 자식이 있으면 `child`로 내려가고, 없으면 `sibling`으로 옆으로 간다. 형제도 없으면 `return`으로 부모에게 올라가고, 그 부모의 `sibling`을 찾는다.
+
+이 규칙은 `react-reconciler` 패키지의 `ReactFiberWorkLoop.js` 파일에 있는 `performUnitOfWork`와 `completeUnitOfWork` 함수에 그대로 들어 있다.
+
+```js pathname="packages/react-reconciler/src/ReactFiberWorkLoop"
+function performUnitOfWork(unitOfWork) {
+  const current = unitOfWork.alternate;
+  let next = beginWork(current, unitOfWork, entangledRenderLanes);
+
+  unitOfWork.memoizedProps = unitOfWork.pendingProps;
+  if (next === null) {
+    completeUnitOfWork(unitOfWork);
+  } else {
+    workInProgress = next; // [!code highlight]
+  }
+}
+
+function completeUnitOfWork(unitOfWork) {
+  let completedWork = unitOfWork;
+  do {
+    const current = completedWork.alternate;
+    const returnFiber = completedWork.return;
+    let next = completeWork(current, completedWork, entangledRenderLanes);
+    if (next !== null) {
+      workInProgress = next;
+      return;
+    }
+
+    const siblingFiber = completedWork.sibling;
+    if (siblingFiber !== null) {
+      workInProgress = siblingFiber; // [!code highlight]
+      return;
+    }
+    completedWork = returnFiber; // [!code highlight]
+    workInProgress = completedWork;
+  } while (completedWork !== null);
+}
+```
+
+강조한 세 줄이 각각 규칙 하나씩이다.
+
+- **`child`로 내려가기**: `beginWork`는 처리한 Fiber의 첫째 자식을 반환한다. 자식이 있으면 `workInProgress = next`로 그 자식이 다음 작업이 된다.
+- **`sibling`으로 옆으로 가기**: 자식이 없으면 `completeUnitOfWork`로 넘어가 이 Fiber를 마무리하고, 형제가 있으면 `workInProgress = siblingFiber`로 형제가 다음 작업이 된다.
+- **`return`으로 올라가기**: 형제도 없으면 `completedWork = returnFiber`로 부모에게 올라간다. `do...while` 문이 다시 돌면서 부모도 `completeWork`로 마무리하고, 이번에는 부모의 `sibling`을 찾는다.
+
+위 그림의 트리라면 `ProductList`, `ul`, `ProductItem p1` 순서로 내려간 뒤, `p1`의 `sibling`인 `ProductItem p2`로 옆으로 간다. `p2`에는 자식도 형제도 없으니 `return`을 따라 `ul`, `ProductList`로 올라오며 이 트리의 순회가 끝난다. 실제로는 `ProductItem` 안에도 자식 Fiber가 있고 순회는 루트까지 올라가야 끝나지만, 규칙은 같다.
+
+이 규칙은 지금 있는 Fiber 하나만 알면 적용할 수 있다. 그래서 React는 재귀 호출 없이 반복문으로 트리를 순회하고, 작업을 멈출 때도 다음에 처리할 Fiber 하나만 기억해 두면 된다. 앞의 개념 코드에서 `next` 변수가 하던 일을 실제 코드에서는 `workInProgress` 변수가 맡는다.
+
+### 이중 버퍼링(Double Buffering) 기법
+
+이중 버퍼링은 원래 그래픽에서 쓰던 기법이다. 화면에 보여 주는 버퍼와 다음 장면을 그리는 버퍼를 따로 두고, 다음 장면을 다 그리면 두 버퍼를 바꿔 끼운다. 그리는 도중의 장면은 화면에 나타나지 않으니, 사용자가 반쯤 그려진 화면을 볼 일이 없다.
+
+React는 이 기법을 Fiber 트리에 적용한다. 화면에 반영된 트리를 `current`, 다음 화면을 위해 만드는 트리를 `workInProgress`라고 부르고, 같은 컴포넌트를 나타내는 두 Fiber는 `alternate`로 서로를 가리킨다. 아래에서 상품이 하나 추가되는 업데이트를 예시로 보자.
+
+<FiberDoubleTree></FiberDoubleTree>
+
+1. **업데이트 전**: 화면에는 트리 A의 결과가 반영돼 있다. 트리 B는 이전 렌더에서 쓰고 남은 Fiber들이다.
+2. **렌더 시작**: 상품이 하나 추가됐다. React는 트리 B를 `workInProgress`로 삼아 다음 화면을 계산하기 시작한다.
+3. **렌더 진행 중**: 트리 B의 Fiber를 하나씩 처리한다. 작업 중인 트리는 화면과 연결돼 있지 않아서 화면은 그대로다.
+4. **렌더 완료**: 새 상품의 Fiber까지 트리 B가 완성됐다. 그래도 `root.current`는 아직 트리 A를 가리킨다.
+5. **커밋**: `root.current = finishedWork` 한 줄로 두 트리가 바뀐다. 화면은 이 순간 한 번에 새 결과로 바뀐다.
+6. **다음 업데이트**: 다음 렌더에서는 트리 A가 `workInProgress`가 된다. 객체를 새로 만들지 않고 이전 트리를 다시 채워 쓴다.
+
+#### 코드로 보는 이중 버퍼링
+
+**workInProgress 트리 만들기**
+
+렌더를 시작할 때 `prepareFreshStack`이 루트의 `current` Fiber로부터 `workInProgress`를 만든다.
+
+```js pathname="packages/react-reconciler/src/ReactFiberWorkLoop"
+function prepareFreshStack(root, lanes) {
+  // ...
+  workInProgressRoot = root;
+  const rootWorkInProgress = createWorkInProgress(root.current, null); // [!code highlight]
+  workInProgress = rootWorkInProgress;
+  // ...
+}
+```
+
+이 코드가 하는 일은 두 가지다. 지금 화면에 반영된 트리의 루트 Fiber인 `root.current`를 `createWorkInProgress`에 넘겨 짝이 되는 Fiber를 얻고, 그 Fiber를 `workInProgress` 변수에 담는다. 이 변수는 [Fiber 트리의 구조와 순회](#fiber-트리의-구조와-순회)에서 본 `performUnitOfWork`가 다음에 처리할 Fiber를 담아 두던 바로 그 변수다. 그래서 렌더는 새로 만든 트리의 루트에서 출발해, 그 트리를 따라 내려가며 진행된다.
+
+짝이 되는 Fiber를 만드는 `createWorkInProgress`는 다음과 같다.
+
+```js pathname="packages/react-reconciler/src/ReactFiber"
+export function createWorkInProgress(current, pendingProps) {
+  let workInProgress = current.alternate;
+  if (workInProgress === null) {
+    // We use a double buffering pooling technique because we know that we'll
+    // only ever need at most two versions of a tree. We pool the "other" unused
+    // node that we're free to reuse.
+    // ...
+    workInProgress = createFiber(current.tag, pendingProps, current.key, current.mode);
+    // ...
+    workInProgress.alternate = current; // [!code highlight]
+    current.alternate = workInProgress; // [!code highlight]
+  } else {
+    workInProgress.pendingProps = pendingProps;
+    // ...
+  }
+  // ...
+  return workInProgress;
+}
+```
+
+주석의 내용은 이렇다. 트리는 많아야 두 벌만 있으면 되니, 지금 쓰지 않는 쪽 노드를 모아 두었다가 재사용한다. 코드도 그대로 동작한다. `current.alternate`가 비어 있는 처음 한 번만 Fiber를 새로 만들어 서로 연결하고, 그다음부터는 이미 있는 반대편 Fiber의 값만 다시 채워 쓴다. 자식 Fiber를 복제할 때도 같은 `createWorkInProgress`를 쓴다.
+
+**두 트리 바꿔 끼우기**
+
+렌더가 끝나면 커밋 단계에서 DOM을 고친 뒤 포인터 하나를 바꾼다.
+
+```js pathname="packages/react-reconciler/src/ReactFiberWorkLoop"
+function flushMutationEffects() {
+  // ...
+  commitMutationEffects(root, finishedWork, lanes);
+  // ...
+  // The work-in-progress tree is now the current tree. This must come after
+  // the mutation phase, so that the previous tree is still current during
+  // componentWillUnmount, but before the layout phase, so that the finished
+  // work is current during componentDidMount/Update.
+  root.current = finishedWork; // [!code highlight]
+  // ...
+}
+```
+
+`root.current = finishedWork` 한 줄로 `workInProgress` 트리가 `current` 트리가 된다. 이 교체는 커밋 단계에서 실제 DOM을 모두 고친 바로 다음에 일어난다. DOM이 새 결과로 바뀐 뒤에야 새 트리가 화면에 반영된 트리가 되는 셈이다. 커밋 단계에서 일어나는 나머지 일은 [커밋 단계](/ko/post/react-internals-commit-hook-ssr#커밋-단계)에서 다시 본다.
+
+이렇게 화면과 연결된 트리와 작업하는 트리를 나눠 둔 덕분에, React는 렌더 도중에 작업을 멈추거나 통째로 버려도 화면에 영향을 주지 않는다. 그리고 커밋이 끝나면 이전 `current` 트리는 버려지지 않고, 다음 렌더의 `workInProgress` 트리로 다시 쓰인다.
+
+여기까지 JSX가 반환하는 React 엘리먼트와, 렌더 사이에 상태와 DOM 노드를 붙잡아 두는 Fiber 트리를 봤다. 그런데 렌더가 언제, 무엇 때문에 시작되는지는 아직 보지 않았다. 다음 편에서는 `setState`를 호출하는 순간부터 따라가며, 업데이트의 우선순위를 나타내는 Lane과 렌더가 예약되기까지의 과정을 살펴본다.
+
+---
+**참고**
+- [facebook/react](https://github.com/facebook/react)
+- [Understanding React internals - Alexandre Trotel](https://www.alexandretrotel.org/articles/understanding-react-internals)
+- [React Fiber Architecture - Andrew Clark](https://github.com/acdlite/react-fiber-architecture)
+- [Internals FAQ - React 레거시 문서](https://legacy.reactjs.org/docs/faq-internals.html)
+- [Preserving and Resetting State - React 공식 문서](https://react.dev/learn/preserving-and-resetting-state)

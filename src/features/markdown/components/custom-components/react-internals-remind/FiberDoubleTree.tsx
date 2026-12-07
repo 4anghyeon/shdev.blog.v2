@@ -1,18 +1,8 @@
-import {
-  ArrowDown,
-  ChevronLeft,
-  ChevronRight,
-  Pause,
-  Play,
-} from "lucide-react";
-import {
-  AnimatePresence,
-  motion,
-  useInView,
-  useReducedMotion,
-} from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowDown } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "#/shared/lib/tailwind";
+import { StepPlayerButtons } from "./StepPlayerButtons";
+import { useStepPlayer } from "./useStepPlayer";
 
 type TreeName = "A" | "B";
 type Role = "current" | "workInProgress" | "previous";
@@ -50,6 +40,8 @@ const SCREEN_ITEMS: Record<Version, string[]> = {
   v1: ["무선 키보드", "무선 마우스"],
   v2: ["무선 키보드", "무선 마우스", "USB 허브"],
 };
+
+const STEP_INTERVAL_MS = 2200;
 
 const STEPS: Step[] = [
   {
@@ -101,8 +93,6 @@ const STEPS: Step[] = [
     },
   },
 ];
-
-const STEP_INTERVAL_MS = 2200;
 
 const ROLE_LABEL: Record<Role, string> = {
   current: "current",
@@ -185,41 +175,20 @@ function TreeBuffer({
   );
 }
 
-/** 이중 버퍼링으로 두 Fiber 트리가 번갈아 쓰이는 과정을 자동 재생과 단계 이동으로 보여준다 */
+/** 이중 버퍼링으로 두 Fiber 트리가 번갈아 쓰이는 과정을 단계별로 보여준다 */
 export function FiberDoubleTree() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(containerRef, { amount: 0.4 });
   const shouldReduceMotion = useReducedMotion();
-  const [step, setStep] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const { step, isFirst, isLast, isRunning, play, pause, goTo } = useStepPlayer(
+    STEPS.length,
+    STEP_INTERVAL_MS,
+  );
 
   const current = STEPS[step];
   const screenVersion = current.trees[current.rootPointsTo].version;
-  const isAutoPlaying = isPlaying && isInView && !shouldReduceMotion;
   const animate = !shouldReduceMotion;
 
-  useEffect(() => {
-    if (!isAutoPlaying) return;
-    const timer = setInterval(
-      () => setStep((prev) => (prev + 1) % STEPS.length),
-      STEP_INTERVAL_MS,
-    );
-    return () => clearInterval(timer);
-  }, [isAutoPlaying]);
-
-  const goTo = (next: number) => {
-    setIsPlaying(false);
-    setStep((next + STEPS.length) % STEPS.length);
-  };
-
-  const controlClass =
-    "hanji flex items-center justify-center rounded-xs border border-line bg-paper p-1.5 text-ink transition-colors hover:border-ink-faint hover:bg-paper-hover hover:text-ink-strong";
-
   return (
-    <div
-      ref={containerRef}
-      className="hanji space-y-4 rounded-xs border border-line bg-paper p-3 text-sm sm:p-5"
-    >
+    <div className="hanji space-y-4 rounded-xs border border-line bg-paper p-3 text-sm sm:p-5">
       <div className="space-y-1">
         <div className="flex justify-center">
           <span className="rounded-xs border border-line bg-paper-solid px-3 py-1.5 font-ubuntu-mono text-ink-strong text-xs">
@@ -272,36 +241,15 @@ export function FiberDoubleTree() {
       </section>
 
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            className={controlClass}
-            onClick={() => setIsPlaying((prev) => !prev)}
-            aria-label={isPlaying ? "일시정지" : "재생"}
-          >
-            {isPlaying ? (
-              <Pause className="size-4" />
-            ) : (
-              <Play className="size-4" />
-            )}
-          </button>
-          <button
-            type="button"
-            className={controlClass}
-            onClick={() => goTo(step - 1)}
-            aria-label="이전 단계"
-          >
-            <ChevronLeft className="size-4" />
-          </button>
-          <button
-            type="button"
-            className={controlClass}
-            onClick={() => goTo(step + 1)}
-            aria-label="다음 단계"
-          >
-            <ChevronRight className="size-4" />
-          </button>
-        </div>
+        <StepPlayerButtons
+          isFirst={isFirst}
+          isLast={isLast}
+          isRunning={isRunning}
+          onPlay={play}
+          onPause={pause}
+          onPrev={() => goTo(step - 1)}
+          onNext={() => goTo(step + 1)}
+        />
 
         <span className="min-w-0 flex-1 truncate text-center text-ink-muted text-xs">
           {step + 1}. {current.title}

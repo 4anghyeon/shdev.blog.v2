@@ -27,6 +27,22 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Ubuntu Mono";
+  src: url("/fonts/UbuntuMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Ubuntu Mono";
+  src: url("/fonts/UbuntuMono-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* 헤더 풍경 그라데이션의 시작·끝 지점. 타입을 등록해야 값이 전환(transition)된다 (LandscapeHeader) */
 @property --landscape-solid {
   syntax: "<percentage>";
@@ -177,6 +193,7 @@
 @layer base {
   :root {
     --font-pretendard: "Pretendard Variable", sans-serif;
+    --font-ubuntu-mono: "Ubuntu Mono", ui-monospace, monospace;
     --font-dokdo: "East Sea Dokdo", var(--font-pretendard);
     --radius: 0.625rem;
   }
