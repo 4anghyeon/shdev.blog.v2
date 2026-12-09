@@ -224,11 +224,20 @@ function BlogPost() {
             </div>
           </div>
         </BrushBorder>
+        <SeriesListByPost
+          series={post.series}
+          slug={post.slug}
+          className="mb-14"
+        />
         <Markdown markup={markup} slug={slug} className="prose" />
         <References items={post.references} />
         <PostEndSeal key={slug} />
         <RelatedPosts posts={related} />
-        <SeriesListByPost series={post.series} slug={post.slug} />
+        <SeriesListByPost
+          series={post.series}
+          slug={post.slug}
+          className="mt-16"
+        />
         <PostNavigation prev={prev} next={next} className="mt-8" />
         <AllListLink className="mt-8" />
         <ClientOnly>

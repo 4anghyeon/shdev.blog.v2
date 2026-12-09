@@ -3,13 +3,15 @@ import { SeriesPostList } from "#/features/series/components/SeriesPostList";
 import { getPostsBySeries } from "#/features/series/helper";
 import { BrushDivider } from "#/shared/components/BrushDivider";
 import { SERIES_ITEMS, type SeriesKey } from "#/shared/constant/series-itmes";
+import { cn } from "#/shared/lib/tailwind";
 
 interface SeriesListProps {
   slug: string;
   series?: SeriesKey;
+  className?: string;
 }
 
-export function SeriesListByPost({ slug, series }: SeriesListProps) {
+export function SeriesListByPost({ slug, series, className }: SeriesListProps) {
   if (isNil(series)) {
     return null;
   }
@@ -27,7 +29,12 @@ export function SeriesListByPost({ slug, series }: SeriesListProps) {
   const description = seriesMeta?.desc;
 
   return (
-    <div className="hanji mt-16 grid grid-cols-1 gap-y-4 rounded-xs border border-line bg-paper p-4">
+    <div
+      className={cn(
+        "hanji grid grid-cols-1 gap-y-4 rounded-xs border border-line bg-paper p-4",
+        className,
+      )}
+    >
       <div className="flex items-center gap-x-4">
         <img
           className="size-16 shrink-0 rounded-full border border-line object-cover"

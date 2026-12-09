@@ -9,7 +9,9 @@ import { FiberPointerTree } from "#/features/markdown/components/custom-componen
 import { FiberWorkLoopStepper } from "#/features/markdown/components/custom-components/react-internals-remind/FiberWorkLoopStepper";
 import { HookSlotsDemo } from "#/features/markdown/components/custom-components/react-internals-remind/HookSlotsDemo";
 import { LaneBitsDiagram } from "#/features/markdown/components/custom-components/react-internals-remind/LaneBitsDiagram";
+import { LaneMarkTree } from "#/features/markdown/components/custom-components/react-internals-remind/LaneMarkTree";
 import { RenderFlowOverview } from "#/features/markdown/components/custom-components/react-internals-remind/RenderFlowOverview";
+import { RenderScheduleTimeline } from "#/features/markdown/components/custom-components/react-internals-remind/RenderScheduleTimeline";
 import { StreamingBoundaryStepper } from "#/features/markdown/components/custom-components/react-internals-remind/StreamingBoundaryStepper";
 import { TransitionSearchDemo } from "#/features/markdown/components/custom-components/react-internals-remind/TransitionSearchDemo";
 import { YoutubeIframe } from "#/features/markdown/components/custom-components/YoutubeIframe";
@@ -28,6 +30,7 @@ export const ExampleComponents = {
   BookInfo,
   DiffExample,
   RenderFlowOverview,
+  RenderScheduleTimeline,
   CommitTimeline,
   ElementCallFlow,
   ElementTreeDiagram,
@@ -36,6 +39,7 @@ export const ExampleComponents = {
   FiberWorkLoopStepper,
   HookSlotsDemo,
   LaneBitsDiagram,
+  LaneMarkTree,
   StreamingBoundaryStepper,
   TransitionSearchDemo,
   YoutubeIframe,

@@ -1,6 +1,6 @@
 ---
 title: 'React 내부 이해하기 1 - JSX와 Fiber'
-description: 'JSX가 반환하는 React 엘리먼트와, React가 렌더 사이에 상태와 DOM을 들고 있는 Fiber를 facebook/react 소스로 따라가 본다.'
+description: 'JSX는 무엇을 반환하고, React는 렌더가 끝난 뒤에도 상태와 DOM 노드를 어디에 기억해 둘까? 답은 React 엘리먼트와 Fiber에 있다.'
 published: '2026-12-01'
 tags: ['React']
 series: 'react-internals'
@@ -393,7 +393,7 @@ function flushMutationEffects() {
 
 이렇게 화면과 연결된 트리와 작업하는 트리를 나눠 둔 덕분에, React는 렌더 도중에 작업을 멈추거나 통째로 버려도 화면에 영향을 주지 않는다. 그리고 커밋이 끝나면 이전 `current` 트리는 버려지지 않고, 다음 렌더의 `workInProgress` 트리로 다시 쓰인다.
 
-여기까지 JSX가 반환하는 React 엘리먼트와, 렌더 사이에 상태와 DOM 노드를 붙잡아 두는 Fiber 트리를 봤다. 그런데 렌더가 언제, 무엇 때문에 시작되는지는 아직 보지 않았다. 다음 편에서는 `setState`를 호출하는 순간부터 따라가며, 업데이트의 우선순위를 나타내는 Lane과 렌더가 예약되기까지의 과정을 살펴본다.
+여기까지 JSX가 반환하는 React 엘리먼트와, 렌더 사이에 상태와 DOM 노드를 붙잡아 두는 Fiber 트리를 봤다. 그런데 렌더가 언제, 무엇 때문에 시작되는지는 아직 보지 않았다. [다음 편](/ko/post/react-internals-state-update)에서는 `setState`를 호출하는 순간부터 따라가며, 업데이트의 우선순위를 나타내는 Lane과 렌더가 예약되기까지의 과정을 살펴본다.
 
 ---
 **참고**

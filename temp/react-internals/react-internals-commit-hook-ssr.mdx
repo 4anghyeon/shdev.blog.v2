@@ -272,7 +272,7 @@ React는 `nextHydratableInstance` 커서를 DOM을 따라 한 칸씩 옮기면�
 
 - `jsx()`는 매 렌더 새로 만들어지는 React 엘리먼트 객체를 반환하고, 렌더 사이에 유지돼야 하는 상태와 DOM 노드는 Fiber가 들고 있다.
 - Fiber는 `child`, `sibling`, `return` 포인터로 연결돼 있어서, React는 `while` 문으로 순회하다 아무 지점에서나 멈출 수 있다.
-- 세터 호출은 Lane이 붙은 업데이트를 대기열에 넣고 `lanes`와 `childLanes`를 표시할 뿐이다. Lane은 이벤트 종류와 `startTransition` 여부로 정해진다.
+- set 함수 호출은 Lane이 붙은 업데이트를 대기열에 넣고 `lanes`와 `childLanes`를 표시할 뿐이다. Lane은 이벤트 종류와 `startTransition` 여부로 정해진다.
 - 렌더 단계는 블로킹 Lane이면 한 번에, 트랜지션이면 5ms마다 양보하며 진행된다. 더 급한 업데이트가 오면 `prepareFreshStack`으로 만들던 트리를 버린다.
 - 커밋 단계는 Mutation, 트리 교체, Layout 순으로 한 태스크 안에서 끝나고, `useEffect`는 `SyncLane` 렌더일 때만 같은 태스크에서 실행된다.
 - 서버에서는 Flight가 RSC 페이로드를, Fizz가 HTML을 만든다. 하이드레이션은 `tryToClaimNextHydratableInstance`로 기존 DOM 노드를 Fiber에 연결한다.
