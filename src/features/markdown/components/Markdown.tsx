@@ -129,16 +129,30 @@ export function Markdown({ markup, slug, className }: MarkdownProps) {
             (child) => child instanceof Element && child.type === "tag",
           );
 
+          // 목록 항목 안의 문단은 항목 사이 간격만 남기고 위아래 여백을 줄인다
+          const isInListItem =
+            domNode.parent instanceof Element && domNode.parent.name === "li";
+
           if (hasImage || hasTag) {
             return (
-              <div className="my-3 leading-[1.6]">
+              <div
+                className={cn(
+                  "leading-[1.6]",
+                  isInListItem ? "mt-3 mb-0" : "my-3",
+                )}
+              >
                 {domToReact(domNode.children as DOMNode[], options)}
               </div>
             );
           }
 
           return (
-            <p className="mt-5 mb-3 leading-[1.6]">
+            <p
+              className={cn(
+                "leading-[1.6]",
+                isInListItem ? "mt-1 mb-0" : "mt-5 mb-3",
+              )}
+            >
               {domToReact(domNode.children as DOMNode[], options)}
             </p>
           );

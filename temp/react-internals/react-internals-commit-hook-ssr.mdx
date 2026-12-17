@@ -41,6 +41,8 @@ function flushLayoutEffects() {
 3. **트리 교체**: `root.current = finishedWork` 한 줄로 `workInProgress` 트리가 `current`가 된다. 이전 트리는 `alternate`로 남아 다음 렌더의 작업 공간으로 재사용된다.
 4. **Layout**: ref를 연결하고 `useLayoutEffect`를 실행한다. 아직 브라우저가 화면을 그리기 전이다.
 
+Mutation 단계가 트리 전체를 뒤지지 않는 이유는 렌더 단계에서 미리 모아 둔 표시 덕분이다. 렌더 단계의 `completeWork`는 자식들에 붙은 표시(`Placement`, `Update` 등)를 모아 자기 `subtreeFlags`에 올려 둔다. 2편의 `childLanes`가 "아래에 렌더할 일이 있다"는 표시였다면, `subtreeFlags`는 "아래에 커밋할 일이 있다"는 표시다. 커밋 단계는 이 값이 비어 있는 서브트리를 통째로 건너뛴다.
+
 Mutation 단계에서 호출되는 함수들은 `react-dom`의 호스트 설정에 있다.
 
 ```js pathname="packages/react-dom-bindings/src/client/ReactFiberConfigDOM"

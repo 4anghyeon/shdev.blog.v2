@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "motion/react";
-import { type CSSProperties, useState } from "react";
+import type { CSSProperties } from "react";
 import { cn } from "#/shared/lib/tailwind";
 import { StepPlayerButtons } from "./StepPlayerButtons";
 import { useStepPlayer } from "./useStepPlayer";
@@ -33,10 +33,13 @@ const NODES: TreeNode[] = [
 ];
 
 /** HTML 태그 Fiber가 만드는 DOM 노드와, DOM 트리에서의 부모 */
-const DOM_NODES: Record<string, { label: string; parent: string | null }> = {
-  section: { label: "<section>", parent: null },
-  input: { label: "<input>", parent: "section" },
-  ul: { label: "<ul>", parent: "section" },
+const DOM_NODES: Record<
+  string,
+  { label: string; closing?: string; parent: string | null }
+> = {
+  section: { label: "<section>", closing: "</section>", parent: null },
+  input: { label: "<input />", parent: "section" },
+  ul: { label: "<ul>", closing: "</ul>", parent: "section" },
   "li-1": { label: "<li>무선 키보드</li>", parent: "ul" },
   "li-2": { label: "<li>무선 마우스</li>", parent: "ul" },
 };
@@ -351,13 +354,6 @@ function getActiveLine({ phase, id }: Step) {
   return CODE_LINES.findIndex((line) => line.ids?.includes(id));
 }
 
-type Tab = "traversal" | "code";
-
-const TABS: { id: Tab; label: string }[] = [
-  { id: "traversal", label: "순회 과정" },
-  { id: "code", label: "예시 코드" },
-];
-
 const PHASE_LABEL: Record<Phase, string> = {
   begin: "beginWork",
   complete: "completeWork",
@@ -409,6 +405,7 @@ function DomTree({ id, created, justCreated }: DomTreeProps) {
   const children = DOM_ORDER.filter(
     (childId) => DOM_NODES[childId].parent === id && created.has(childId),
   );
+  const { label, closing } = DOM_NODES[id];
 
   return (
     <div
@@ -417,7 +414,7 @@ function DomTree({ id, created, justCreated }: DomTreeProps) {
         id === justCreated ? "border-pigment-ochre" : "border-line-subtle",
       )}
     >
-      <code className="text-ink-strong text-xs">{DOM_NODES[id].label}</code>
+      <code className="text-ink-strong text-xs">{label}</code>
       {children.length > 0 && (
         <div className="mt-1 space-y-1 pl-3">
           {children.map((childId) => (
@@ -430,6 +427,9 @@ function DomTree({ id, created, justCreated }: DomTreeProps) {
           ))}
         </div>
       )}
+      {closing && (
+        <code className="mt-1 block text-ink-strong text-xs">{closing}</code>
+      )}
     </div>
   );
 }
@@ -441,7 +441,6 @@ export function FiberWorkLoopStepper() {
     STEPS.length,
     STEP_INTERVAL_MS,
   );
-  const [tab, setTab] = useState<Tab>("traversal");
 
   const current = STEPS[step];
   const orders = getOrders(step);
@@ -461,110 +460,91 @@ export function FiberWorkLoopStepper() {
 
   return (
     <div className="hanji space-y-4 rounded-xs border border-line bg-paper p-3 text-sm sm:p-5">
-      <div className="flex gap-1.5" role="tablist">
-        {TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.id}
-            onClick={() => setTab(item.id)}
-            className={cn(
-              "rounded-xs border px-3 py-1 text-xs transition-colors",
-              tab === item.id
-                ? "border-seal-line bg-seal-surface text-seal"
-                : "border-line bg-paper text-ink-muted hover:border-ink-faint hover:text-ink-strong",
+      <div className="grid gap-4 sm:grid-cols-[3fr_2fr]">
+        <section className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-semibold text-ink-muted text-xs">Fiber 트리</p>
+            <div className="flex gap-3 text-xs">
+              <span className={PHASE_TEXT.begin}>beginWork 순서</span>
+              <span className={PHASE_TEXT.complete}>completeWork 순서</span>
+            </div>
+          </div>
+          <ul className="space-y-1">
+            {NODES.map((node) => {
+              const order = orders[node.id] ?? {};
+              const isCurrent = node.id === current.id;
+              return (
+                <li
+                  key={node.id}
+                  style={{ marginLeft: `${node.depth * 14}px` }}
+                  className={cn(
+                    "flex items-center gap-2 rounded-xs border px-2 py-1 transition-colors",
+                    getRowClass(
+                      isCurrent,
+                      current.phase,
+                      order.begin !== undefined,
+                    ),
+                  )}
+                >
+                  <code className="text-xs">{node.label}</code>
+                  <span className="text-[10px] text-ink-faint">
+                    {KIND_LABEL[node.kind]}
+                  </span>
+                  <span className="ml-auto flex items-center gap-1 font-ubuntu-mono text-[10px]">
+                    {isCurrent && (
+                      <motion.span
+                        layoutId="fiber-work-loop-pointer"
+                        transition={{
+                          duration: shouldReduceMotion ? 0 : 0.3,
+                        }}
+                        className="mr-1 text-seal"
+                      >
+                        workInProgress
+                      </motion.span>
+                    )}
+                    {(["begin", "complete"] as const).map((phase) => (
+                      <span
+                        key={phase}
+                        className={cn(
+                          "flex size-5 items-center justify-center rounded-xs border",
+                          order[phase] === undefined
+                            ? "border-line-subtle text-transparent"
+                            : cn(PHASE_BORDER[phase], PHASE_TEXT[phase]),
+                        )}
+                      >
+                        {order[phase] ?? 0}
+                      </span>
+                    ))}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <p className="font-semibold text-ink-muted text-xs">
+            만들어진 DOM 노드
+          </p>
+          <div className="min-h-40 space-y-1.5">
+            {domRoots.length === 0 ? (
+              <p className="text-ink-faint text-xs">아직 없다</p>
+            ) : (
+              domRoots.map((id) => (
+                <DomTree
+                  key={id}
+                  id={id}
+                  created={created}
+                  justCreated={justCreated}
+                />
+              ))
             )}
-          >
-            {item.label}
-          </button>
-        ))}
+          </div>
+        </section>
       </div>
 
-      {tab === "traversal" ? (
-        <div className="grid gap-4 sm:grid-cols-[3fr_2fr]">
-          <section className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-semibold text-ink-muted text-xs">Fiber 트리</p>
-              <div className="flex gap-3 text-xs">
-                <span className={PHASE_TEXT.begin}>beginWork 순서</span>
-                <span className={PHASE_TEXT.complete}>completeWork 순서</span>
-              </div>
-            </div>
-            <ul className="space-y-1">
-              {NODES.map((node) => {
-                const order = orders[node.id] ?? {};
-                const isCurrent = node.id === current.id;
-                return (
-                  <li
-                    key={node.id}
-                    style={{ marginLeft: `${node.depth * 14}px` }}
-                    className={cn(
-                      "flex items-center gap-2 rounded-xs border px-2 py-1 transition-colors",
-                      getRowClass(
-                        isCurrent,
-                        current.phase,
-                        order.begin !== undefined,
-                      ),
-                    )}
-                  >
-                    <code className="text-xs">{node.label}</code>
-                    <span className="text-[10px] text-ink-faint">
-                      {KIND_LABEL[node.kind]}
-                    </span>
-                    <span className="ml-auto flex items-center gap-1 font-ubuntu-mono text-[10px]">
-                      {isCurrent && (
-                        <motion.span
-                          layoutId="fiber-work-loop-pointer"
-                          transition={{
-                            duration: shouldReduceMotion ? 0 : 0.3,
-                          }}
-                          className="mr-1 text-seal"
-                        >
-                          workInProgress
-                        </motion.span>
-                      )}
-                      {(["begin", "complete"] as const).map((phase) => (
-                        <span
-                          key={phase}
-                          className={cn(
-                            "flex size-5 items-center justify-center rounded-xs border",
-                            order[phase] === undefined
-                              ? "border-line-subtle text-transparent"
-                              : cn(PHASE_BORDER[phase], PHASE_TEXT[phase]),
-                          )}
-                        >
-                          {order[phase] ?? 0}
-                        </span>
-                      ))}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-
-          <section className="space-y-2">
-            <p className="font-semibold text-ink-muted text-xs">
-              만들어진 DOM 노드
-            </p>
-            <div className="min-h-40 space-y-1.5">
-              {domRoots.length === 0 ? (
-                <p className="text-ink-faint text-xs">아직 없다</p>
-              ) : (
-                domRoots.map((id) => (
-                  <DomTree
-                    key={id}
-                    id={id}
-                    created={created}
-                    justCreated={justCreated}
-                  />
-                ))
-              )}
-            </div>
-          </section>
-        </div>
-      ) : (
+      <section className="space-y-2">
+        <p className="font-semibold text-ink-muted text-xs">예시 코드</p>
         <div className="overflow-x-auto rounded-xs border border-line-subtle bg-paper-solid py-2 text-xs leading-5">
           <div className="shiki min-w-max">
             {CODE_LINES.map((line, index) => {
@@ -604,7 +584,7 @@ export function FiberWorkLoopStepper() {
             })}
           </div>
         </div>
-      )}
+      </section>
 
       <section
         className={cn(
