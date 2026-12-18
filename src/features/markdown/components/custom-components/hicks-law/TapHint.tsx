@@ -10,6 +10,7 @@ const burstVariants = cva(
       tone: {
         terminal: "text-cyan-300",
         seal: "text-paper-solid",
+        light: "text-seal",
       },
     },
   },
