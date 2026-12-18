@@ -12,6 +12,8 @@ const MAX_FOREPERIOD = 1500;
 // 램프 수가 바뀐 걸 알아챌 시간을 주려고 새 단계의 첫 불은 조금 늦게 켠다
 const BLOCK_CHANGE_DELAY = 800;
 const FEEDBACK_DURATION = 900;
+// 불이 켜진 뒤 이 시간 안에 누르지 않으면 자리를 비운 것으로 보고 처음으로 되돌린다
+const IDLE_TIMEOUT = 10_000;
 
 type ChoiceCount = (typeof CHOICE_COUNTS)[number];
 
@@ -44,6 +46,7 @@ export const useHickReactionTest = () => {
   const [trialIndex, setTrialIndex] = useState(0);
   const [target, setTarget] = useState<number | null>(null);
   const [trials, setTrials] = useState<Array<HickMeasurement>>([]);
+  const [idleDeadline, setIdleDeadline] = useState<number | null>(null);
   const timerRef = useRef<number | null>(null);
   const shownAtRef = useRef<number | null>(null);
 
@@ -59,14 +62,33 @@ export const useHickReactionTest = () => {
     timerRef.current = null;
   };
 
-  const waitForStimulus = (choiceCount: ChoiceCount, extraDelay = 0) => {
+  const schedule = (callback: () => void, delay: number) => {
     clearTimer();
+    timerRef.current = window.setTimeout(callback, delay);
+  };
+
+  const reset = () => {
+    clearTimer();
+    setPhase("intro");
+    setTarget(null);
+    setTrials([]);
+    setBlockIndex(0);
+    setTrialIndex(0);
+    setIdleDeadline(null);
+  };
+
+  const showStimulus = (choiceCount: ChoiceCount) => {
+    setTarget(Math.floor(Math.random() * choiceCount));
+    setPhase("stimulus");
+    setIdleDeadline(Date.now() + IDLE_TIMEOUT);
+    schedule(reset, IDLE_TIMEOUT);
+  };
+
+  const waitForStimulus = (choiceCount: ChoiceCount, extraDelay = 0) => {
     setPhase("waiting");
     setTarget(null);
-    timerRef.current = window.setTimeout(() => {
-      setTarget(Math.floor(Math.random() * choiceCount));
-      setPhase("stimulus");
-    }, randomForeperiod() + extraDelay);
+    setIdleDeadline(null);
+    schedule(() => showStimulus(choiceCount), randomForeperiod() + extraDelay);
   };
 
   const start = () => {
@@ -90,7 +112,9 @@ export const useHickReactionTest = () => {
 
     const nextBlockIndex = blockIndex + 1;
     if (nextBlockIndex >= CHOICE_COUNTS.length) {
+      clearTimer();
       setTarget(null);
+      setIdleDeadline(null);
       setPhase("result");
       return;
     }
@@ -103,23 +127,17 @@ export const useHickReactionTest = () => {
   /** 램프 하나를 눌렀을 때 호출한다. timeStamp는 입력 이벤트의 발생 시각이다. */
   const respond = (lampIndex: number, timeStamp: number) => {
     if (phase === "waiting") {
-      clearTimer();
       setPhase("early");
-      timerRef.current = window.setTimeout(
-        () => waitForStimulus(count),
-        FEEDBACK_DURATION,
-      );
+      schedule(() => waitForStimulus(count), FEEDBACK_DURATION);
       return;
     }
     if (phase !== "stimulus") return;
 
     if (lampIndex !== target) {
       setTarget(null);
+      setIdleDeadline(null);
       setPhase("wrong");
-      timerRef.current = window.setTimeout(
-        () => waitForStimulus(count),
-        FEEDBACK_DURATION,
-      );
+      schedule(() => waitForStimulus(count), FEEDBACK_DURATION);
       return;
     }
 
@@ -145,6 +163,7 @@ export const useHickReactionTest = () => {
     count,
     progress,
     target,
+    idleDeadline,
     measurements,
     fit,
     start,

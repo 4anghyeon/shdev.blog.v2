@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import type { PropsWithChildren } from "react";
+import { type PropsWithChildren, useEffect, useState } from "react";
 import { HickLamp } from "#/features/markdown/components/custom-components/hicks-law/HickLamp";
 import { HickResultChart } from "#/features/markdown/components/custom-components/hicks-law/HickResultChart";
 import type {
@@ -18,9 +18,30 @@ export function HickReactionTest() {
   const test = useHickReactionTest();
 
   return (
-    <div className="hanji flex min-h-96 flex-col items-center justify-center gap-6 rounded-xs border border-line bg-paper px-5 py-8 text-center">
+    <div className="hanji relative flex min-h-96 flex-col items-center justify-center gap-6 rounded-xs border border-line bg-paper px-5 py-8 text-center">
       <TestStage test={test} />
+      {test.phase === "stimulus" && test.idleDeadline !== null && (
+        <IdleCountdown deadline={test.idleDeadline} />
+      )}
     </div>
+  );
+}
+
+/** 램프를 누르지 않고 두면 실험이 초기화되기까지 남은 시간을 보여준다. */
+function IdleCountdown({ deadline }: { deadline: number }) {
+  const [now, setNow] = useState(() => Date.now());
+
+  const seconds = Math.max(0, Math.ceil((deadline - now) / 1000));
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setNow(Date.now()), 200);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  return (
+    <p className="absolute right-4 bottom-3 font-ubuntu-mono text-[11px] text-ink-faint">
+      {seconds}초 후 초기화
+    </p>
   );
 }
 
