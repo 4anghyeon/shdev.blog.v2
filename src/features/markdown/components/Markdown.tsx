@@ -5,16 +5,16 @@ import parse, {
   Element,
   type HTMLReactParserOptions,
 } from "html-react-parser";
-import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { AnchorCopyButton } from "#/features/markdown/components/AnchorCopyButton";
 import { Blockquote } from "#/features/markdown/components/BlockQuote";
 import { CodeBlock } from "#/features/markdown/components/CodeBlock";
 import { ExampleComponents } from "#/features/markdown/components/custom-components";
+import { MarkdownLink } from "#/features/markdown/components/MarkdownLink";
 import { SectionDivider } from "#/features/markdown/components/SectionDivider";
 import { ZoomableImage } from "#/features/markdown/components/ZoomableImage";
 import { BrushBorder } from "#/shared/components/BrushBorder";
 import { BrushDivider } from "#/shared/components/BrushDivider";
-import { Link } from "#/shared/components/Link";
 import { cn } from "#/shared/lib/tailwind";
 
 // GitHub 스타일 알림(> [!NOTE] 등). rehype-github-alerts가 붙인 클래스로 종류를 판별한다
@@ -159,20 +159,10 @@ export function Markdown({ markup, slug, className }: MarkdownProps) {
         }
 
         if (domName === "a") {
-          const href = domNode.attribs.href;
-          const isInternal = href?.startsWith("/") || href?.startsWith("#");
           return (
-            <Link
-              className="pb-0.5 text-ink-strong underline decoration-seal/40 underline-offset-4 transition-[color,text-decoration-color] duration-300 hover:text-seal"
-              to={href}
-            >
+            <MarkdownLink href={domNode.attribs.href}>
               {domToReact(domNode.children as DOMNode[], options)}
-              {!isInternal && (
-                <span className="not-prose inline-flex">
-                  <ArrowUpRight size={16} />
-                </span>
-              )}
-            </Link>
+            </MarkdownLink>
           );
         }
 
