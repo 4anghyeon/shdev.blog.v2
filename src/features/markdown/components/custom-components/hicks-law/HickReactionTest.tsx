@@ -32,7 +32,7 @@ function TestStage({ test }: { test: HickReactionTestState }) {
         <p className="font-bold text-3xl text-ink-strong tracking-tight lg:text-4xl">
           반응 속도 실험
         </p>
-        <TestButton size="large" onClick={test.start}>
+        <TestButton tone="seal" size="large" onClick={test.start}>
           시작
         </TestButton>
       </>
@@ -53,7 +53,7 @@ function TestStage({ test }: { test: HickReactionTestState }) {
     <>
       <TestProgress progress={test.progress} />
       <p className="font-bold text-ink-strong text-xl">
-        불이 켜진 램프를 누르세요!
+        램프에 불이 켜지면 누르세요!
       </p>
       <LampLine
         count={test.count}
@@ -172,32 +172,35 @@ function ResultSummary({ measurements, fit }: ResultSummaryProps) {
   );
 }
 
-const testButtonVariants = cva(
-  "hanji rounded-xs border border-line bg-paper-solid text-ink-strong transition-colors hover:border-ink-faint hover:bg-paper-hover",
-  {
-    variants: {
-      size: {
-        default: "px-4 py-2 text-sm",
-        large: "px-10 py-3 font-semibold text-lg",
-      },
+const testButtonVariants = cva("hanji rounded-xs border transition-colors", {
+  variants: {
+    tone: {
+      default:
+        "border-line bg-paper-solid text-ink-strong hover:border-ink-faint hover:bg-paper-hover",
+      seal: "border-seal bg-seal text-paper-solid hover:opacity-90",
     },
-    defaultVariants: {
-      size: "default",
+    size: {
+      default: "px-4 py-2 text-sm",
+      large: "px-10 py-3 font-semibold text-lg",
     },
   },
-);
+  defaultVariants: {
+    tone: "default",
+    size: "default",
+  },
+});
 
 type TestButtonProps = PropsWithChildren<
   { onClick: () => void } & VariantProps<typeof testButtonVariants>
 >;
 
 /** 실험 진행 버튼 */
-function TestButton({ onClick, size, children }: TestButtonProps) {
+function TestButton({ onClick, tone, size, children }: TestButtonProps) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={testButtonVariants({ size })}
+      className={testButtonVariants({ tone, size })}
     >
       {children}
     </button>
