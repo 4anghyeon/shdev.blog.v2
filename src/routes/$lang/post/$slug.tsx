@@ -16,6 +16,7 @@ import { AllListLink } from "#/features/post-detail/components/AllListLink";
 import { Description } from "#/features/post-detail/components/Description";
 import { GiscusComment } from "#/features/post-detail/components/GiscusComment";
 import { PostEndSeal } from "#/features/post-detail/components/PostEndSeal";
+import { PostHero } from "#/features/post-detail/components/PostHero";
 import { PostNavigation } from "#/features/post-detail/components/PostNavigation";
 import { References } from "#/features/post-detail/components/References";
 import { RelatedPosts } from "#/features/post-detail/components/RelatedPosts";
@@ -191,6 +192,7 @@ function BlogPost() {
           side="bottom"
           className="mb-4 flex flex-col gap-y-4 pb-10 lg:mb-12"
         >
+          {post.hero && <PostHero id={post.hero} />}
           <h1
             className="scroll-m-20 font-bold text-3xl leading-tight tracking-tight lg:text-4xl"
             style={{ viewTransitionName: `post-title-${slug}` }}

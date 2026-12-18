@@ -11,10 +11,10 @@ import { useHickReactionTest } from "#/features/markdown/components/custom-compo
 
 type HickReactionTestState = ReturnType<typeof useHickReactionTest>;
 
-// 이보다 기울기가 작으면 램프 수에 따른 차이가 측정 오차에 묻혔다고 본다
+// 이보다 기울기가 작으면 청사초롱 수에 따른 차이가 측정 오차에 묻혔다고 본다
 const MIN_MEANINGFUL_SLOPE = 20;
 
-/** 램프 수를 늘려 가며 독자의 반응 시간을 재고, 힉의 법칙 곡선과 비교해 보여준다. */
+/** 청사초롱 수를 늘려 가며 독자의 반응 시간을 재고, 힉의 법칙 곡선과 비교해 보여준다. */
 export function HickReactionTest() {
   const test = useHickReactionTest();
 
@@ -31,7 +31,7 @@ export function HickReactionTest() {
 // 대부분의 시행은 이보다 빨리 끝나므로, 남은 시간이 이만큼일 때부터만 안내한다
 const COUNTDOWN_VISIBLE_FROM = 5_000;
 
-/** 램프를 누르지 않고 두면 실험이 초기화되기까지 남은 시간을 보여준다. */
+/** 청사초롱을 누르지 않고 두면 실험이 초기화되기까지 남은 시간을 보여준다. */
 function IdleCountdown({ deadline }: { deadline: number }) {
   const [now, setNow] = useState(() => Date.now());
 
@@ -84,7 +84,7 @@ function TestStage({ test }: { test: HickReactionTestState }) {
     <>
       <TestProgress progress={test.progress} />
       <p className="font-bold text-ink-strong text-xl">
-        램프에 불이 켜지면 누르세요!
+        청사초롱에 불이 켜지면 누르세요!
       </p>
       <LampLine
         count={test.count}
@@ -128,7 +128,7 @@ type LampLineProps = {
   onPress: (lampIndex: number, timeStamp: number) => void;
 };
 
-/** 줄 하나에 램프를 나란히 매단다. */
+/** 줄 하나에 청사초롱을 나란히 매단다. */
 function LampLine({ count, target, onPress }: LampLineProps) {
   return (
     <div className="w-full max-w-md border-ink-faint border-t">
@@ -136,7 +136,7 @@ function LampLine({ count, target, onPress }: LampLineProps) {
         {Array.from({ length: count }, (_, index) => index).map((index) => (
           <HickLamp
             key={`${count}-${index}`}
-            label={`${index + 1}번 램프`}
+            label={`${index + 1}번 청사초롱`}
             isLit={index === target}
             onPress={(timeStamp) => onPress(index, timeStamp)}
           />
@@ -146,13 +146,13 @@ function LampLine({ count, target, onPress }: LampLineProps) {
   );
 }
 
-/** 미리 눌렀거나 다른 램프를 눌렀을 때 안내를 보여준다. */
+/** 미리 눌렀거나 다른 청사초롱을 눌렀을 때 안내를 보여준다. */
 function TrialStatus({ phase }: Pick<HickReactionTestState, "phase">) {
   if (phase === "early") {
     return <p className="h-5 text-seal text-sm">너무 빨라요!</p>;
   }
   if (phase === "wrong") {
-    return <p className="h-5 text-seal text-sm">다른 램프예요!</p>;
+    return <p className="h-5 text-seal text-sm">다른 청사초롱이에요!</p>;
   }
   return <p className="h-5" />;
 }
@@ -178,8 +178,8 @@ function ResultSummary({ measurements, fit }: ResultSummaryProps) {
   if (fit.slope < MIN_MEANINGFUL_SLOPE) {
     return (
       <p className="text-ink text-sm">
-        이번 측정에서는 램프 수에 따른 차이가 거의 드러나지 않았다. 집중해서 한
-        번 더 해 보자.
+        이번 측정에서는 청사초롱 수에 따른 차이가 거의 드러나지 않았다. 집중해서
+        한 번 더 해 보자.
       </p>
     );
   }
@@ -187,15 +187,16 @@ function ResultSummary({ measurements, fit }: ResultSummaryProps) {
   return (
     <div className="space-y-1 text-ink text-sm">
       <p>
-        램프가 1개에서 8개로 <strong className="text-ink-strong">8배</strong>{" "}
-        늘어나는 동안, 반응 시간은{" "}
+        청사초롱이 1개에서 8개로{" "}
+        <strong className="text-ink-strong">8배</strong> 늘어나는 동안, 반응
+        시간은{" "}
         <strong className="text-seal">
           {(most.reactionTime / fewest.reactionTime).toFixed(1)}배
         </strong>
         만 늘었다.
       </p>
       <p>
-        램프 수가 두 배가 될 때마다 약{" "}
+        청사초롱 수가 두 배가 될 때마다 약{" "}
         <strong className="text-ink-strong">{Math.round(fit.slope)}ms</strong>씩
         더 걸린 셈이다. 이 값이 당신의 <code>b</code>다.
       </p>

@@ -50,7 +50,7 @@ export function HickResultChart({ measurements, fit }: HickResultChartProps) {
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       className="w-full font-ubuntu-mono text-[10px]"
       role="img"
-      aria-label="램프 개수에 따른 나의 반응 시간"
+      aria-label="청사초롱 개수에 따른 나의 반응 시간"
     >
       {yTicks.map((tick) => (
         <g key={tick}>
@@ -89,7 +89,7 @@ export function HickResultChart({ measurements, fit }: HickResultChartProps) {
         textAnchor="end"
         className="fill-ink-faint"
       >
-        램프 개수
+        청사초롱 개수
       </text>
       <text x={4} y={12} className="fill-ink-faint">
         ms

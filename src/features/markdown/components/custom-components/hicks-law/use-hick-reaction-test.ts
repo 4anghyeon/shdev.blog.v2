@@ -9,7 +9,7 @@ const TRIALS_PER_BLOCK = 6;
 const WARM_UP_TRIALS = 1;
 const MIN_FOREPERIOD = 600;
 const MAX_FOREPERIOD = 1500;
-// 램프 수가 바뀐 걸 알아챌 시간을 주려고 새 단계의 첫 불은 조금 늦게 켠다
+// 청사초롱 수가 바뀐 걸 알아챌 시간을 주려고 새 단계의 첫 불은 조금 늦게 켠다
 const BLOCK_CHANGE_DELAY = 800;
 const FEEDBACK_DURATION = 900;
 // 불이 켜진 뒤 이 시간 안에 누르지 않으면 자리를 비운 것으로 보고 처음으로 되돌린다
@@ -124,7 +124,7 @@ export const useHickReactionTest = () => {
     waitForStimulus(CHOICE_COUNTS[nextBlockIndex], BLOCK_CHANGE_DELAY);
   };
 
-  /** 램프 하나를 눌렀을 때 호출한다. timeStamp는 입력 이벤트의 발생 시각이다. */
+  /** 청사초롱 하나를 눌렀을 때 호출한다. timeStamp는 입력 이벤트의 발생 시각이다. */
   const respond = (lampIndex: number, timeStamp: number) => {
     if (phase === "waiting") {
       setPhase("early");
