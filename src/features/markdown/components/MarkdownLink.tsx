@@ -1,5 +1,4 @@
 import { useLocation } from "@tanstack/react-router";
-import { cva } from "class-variance-authority";
 import { ArrowUpRight, PictureInPicture2 } from "lucide-react";
 import { type MouseEvent, type ReactNode, useState } from "react";
 import {
@@ -21,18 +20,9 @@ const isOtherPostLink = (href: string | undefined, currentPathname: string) => {
 type LinkKind = "preview" | "external";
 
 const LINK_ICONS = {
-  external: { Icon: ArrowUpRight, size: 16 },
-  preview: { Icon: PictureInPicture2, size: 11 },
+  external: ArrowUpRight,
+  preview: PictureInPicture2,
 } as const;
-
-const linkIconVariants = cva("not-prose inline-flex", {
-  variants: {
-    kind: {
-      external: "",
-      preview: "relative -top-[0.5em] ml-0.5 text-ink-muted",
-    },
-  },
-});
 
 /** 링크 끝에 아이콘을 붙일 종류. 외부 링크는 새 탭, 다른 글은 미리보기 창을 뜻하고, 같은 글 안의 링크는 붙이지 않는다 */
 const getLinkKind = (
@@ -114,13 +104,13 @@ export function MarkdownLink({ href, children }: MarkdownLinkProps) {
   );
 }
 
-/** 링크 종류를 알려 주는 끝 아이콘. 미리보기 아이콘은 각주처럼 작게 올려 붙인다 */
+/** 링크 종류를 알려 주는 끝 아이콘. 종류는 모양으로만 구분하고, 각주처럼 작게 올려 붙인다 */
 function LinkIcon({ kind }: { kind: LinkKind }) {
-  const { Icon, size } = LINK_ICONS[kind];
+  const Icon = LINK_ICONS[kind];
 
   return (
-    <span className={linkIconVariants({ kind })}>
-      <Icon size={size} />
+    <span className="not-prose relative -top-[0.5em] ml-0.5 inline-flex text-ink-muted">
+      <Icon size={11} />
     </span>
   );
 }
