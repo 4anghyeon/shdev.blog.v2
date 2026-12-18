@@ -28,16 +28,22 @@ export function HickReactionTest() {
   );
 }
 
+// 대부분의 시행은 이보다 빨리 끝나므로, 남은 시간이 이만큼일 때부터만 안내한다
+const COUNTDOWN_VISIBLE_FROM = 5_000;
+
 /** 램프를 누르지 않고 두면 실험이 초기화되기까지 남은 시간을 보여준다. */
 function IdleCountdown({ deadline }: { deadline: number }) {
   const [now, setNow] = useState(() => Date.now());
 
-  const seconds = Math.max(0, Math.ceil((deadline - now) / 1000));
+  const remaining = deadline - now;
+  const seconds = Math.max(0, Math.ceil(remaining / 1000));
 
   useEffect(() => {
     const interval = window.setInterval(() => setNow(Date.now()), 200);
     return () => window.clearInterval(interval);
   }, []);
+
+  if (remaining > COUNTDOWN_VISIBLE_FROM) return null;
 
   return (
     <p className="absolute right-4 bottom-3 font-ubuntu-mono text-[11px] text-ink-faint">
