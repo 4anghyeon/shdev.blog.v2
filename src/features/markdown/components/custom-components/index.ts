@@ -16,6 +16,7 @@ import { StreamingBoundaryStepper } from "#/features/markdown/components/custom-
 import { TransitionSearchDemo } from "#/features/markdown/components/custom-components/react-internals-remind/TransitionSearchDemo";
 import { YoutubeIframe } from "#/features/markdown/components/custom-components/YoutubeIframe";
 import * as CssContainerQueries from "./css-container-queries";
+import * as HicksLaw from "./hicks-law";
 import * as Tabindex from "./tabindex";
 import * as ThreeJSAboutLights from "./threejs-about-lights";
 import * as ThreeJSGeometryMaterialsMesh from "./threejs-geometry-materials-mesh";
@@ -27,6 +28,7 @@ export const ExampleComponents = {
   ...Tabindex,
   ...WhatIsOklch,
   ...CssContainerQueries,
+  ...HicksLaw,
   BookInfo,
   DiffExample,
   RenderFlowOverview,
