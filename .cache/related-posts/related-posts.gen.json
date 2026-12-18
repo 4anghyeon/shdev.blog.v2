@@ -3,625 +3,671 @@
     "aesthetic-usability-effect": [
       {
         "slug": "jakobs-law-ux",
-        "score": 0.317
+        "score": 0.3274
       },
       {
         "slug": "cognitive-bias-ux",
-        "score": 0.3011
+        "score": 0.3111
       },
       {
         "slug": "reduce-badge-overuse",
-        "score": 0.2395
+        "score": 0.2479
       }
     ],
     "being-lazy-with-ai": [
       {
         "slug": "cognitive-bias-ux",
-        "score": 0.2156
+        "score": 0.2247
       },
       {
         "slug": "related-posts-with-nvidia-embedding",
-        "score": 0.2006
+        "score": 0.2101
       },
       {
         "slug": "reduce-badge-overuse",
-        "score": 0.18
+        "score": 0.1874
       }
     ],
     "blog-search-using-pagefind": [
       {
         "slug": "related-posts-with-nvidia-embedding",
-        "score": 0.2601
+        "score": 0.2668
       },
       {
         "slug": "next-js-dynamic-og-image-generation",
-        "score": 0.1415
+        "score": 0.1471
       }
     ],
     "claude-code-extensions-overview": [
       {
         "slug": "claude-code-mods-ditto",
-        "score": 0.4369
+        "score": 0.4428
       }
     ],
     "claude-code-mods-ditto": [
       {
         "slug": "claude-code-extensions-overview",
-        "score": 0.4369
+        "score": 0.4428
       },
       {
         "slug": "being-lazy-with-ai",
-        "score": 0.1367
+        "score": 0.1467
       }
     ],
     "cognitive-bias-ux": [
       {
         "slug": "aesthetic-usability-effect",
-        "score": 0.3011
+        "score": 0.3111
       },
       {
         "slug": "jakobs-law-ux",
-        "score": 0.2933
+        "score": 0.3021
       },
       {
         "slug": "hicks-law-ux",
-        "score": 0.246
+        "score": 0.255
       }
     ],
     "cookie-consent-guide": [
       {
         "slug": "cookies-httponly-secure-samesite",
-        "score": 0.4024
+        "score": 0.4115
       },
       {
         "slug": "diving-deep-into-jwt",
-        "score": 0.1527
+        "score": 0.1629
       }
     ],
     "cookies-httponly-secure-samesite": [
       {
         "slug": "cookie-consent-guide",
-        "score": 0.4024
+        "score": 0.4115
       },
       {
         "slug": "diving-deep-into-jwt",
-        "score": 0.3043
+        "score": 0.3127
       },
       {
         "slug": "kakao-line-app-login-difference",
-        "score": 0.1398
+        "score": 0.1481
       }
     ],
     "css-container-queries": [
       {
         "slug": "understanding-dpr-and-half-pixel",
-        "score": 0.2483
+        "score": 0.25
       },
       {
         "slug": "css-font-variant-numeric-guide",
-        "score": 0.18
+        "score": 0.1863
       }
     ],
     "css-font-variant-numeric-guide": [
       {
         "slug": "unify-password-input-masking",
-        "score": 0.3072
+        "score": 0.3163
       },
       {
         "slug": "understanding-dpr-and-half-pixel",
-        "score": 0.2566
+        "score": 0.2628
       },
       {
         "slug": "mastering-html-tabindex",
-        "score": 0.1904
+        "score": 0.2
       }
     ],
     "diving-deep-into-jwt": [
       {
         "slug": "cookies-httponly-secure-samesite",
-        "score": 0.3043
+        "score": 0.3127
       },
       {
         "slug": "kakao-line-app-login-difference",
-        "score": 0.216
+        "score": 0.2218
       },
       {
         "slug": "cookie-consent-guide",
-        "score": 0.1527
+        "score": 0.1629
       }
     ],
     "extract-tailwind-color-type": [
       {
         "slug": "vanilla-extract-normalize-css",
-        "score": 0.2011
+        "score": 0.2097
       },
       {
         "slug": "typescript-typeof",
-        "score": 0.198
+        "score": 0.2063
       },
       {
         "slug": "what-is-oklch",
-        "score": 0.1628
+        "score": 0.1744
       }
     ],
     "functional-programming-type-system-lisp": [
       {
         "slug": "paradigm-convergence-generator-iterator-lisp",
-        "score": 0.6574
+        "score": 0.6601
       },
       {
         "slug": "multi-paradigm-extends-modern-languages",
-        "score": 0.5577
+        "score": 0.562
       },
       {
         "slug": "practical-functional-programming",
-        "score": 0.535
+        "score": 0.5377
       }
     ],
     "git-cherry-pick": [],
     "hicks-law-ux": [
       {
         "slug": "jakobs-law-ux",
-        "score": 0.4375
+        "score": 0.4448
       },
       {
         "slug": "cognitive-bias-ux",
-        "score": 0.246
+        "score": 0.255
       },
       {
         "slug": "aesthetic-usability-effect",
-        "score": 0.2173
+        "score": 0.2287
       }
     ],
     "jakobs-law-ux": [
       {
         "slug": "hicks-law-ux",
-        "score": 0.4375
+        "score": 0.4448
       },
       {
         "slug": "aesthetic-usability-effect",
-        "score": 0.317
+        "score": 0.3274
       },
       {
         "slug": "cognitive-bias-ux",
-        "score": 0.2933
+        "score": 0.3021
       }
     ],
     "javascript-interpreter-vs-compiler": [
       {
         "slug": "functional-programming-type-system-lisp",
-        "score": 0.1494
+        "score": 0.1533
       },
       {
         "slug": "multi-paradigm-extends-modern-languages",
-        "score": 0.126
+        "score": 0.1301
       }
     ],
     "kakao-line-app-login-difference": [
       {
         "slug": "diving-deep-into-jwt",
-        "score": 0.216
+        "score": 0.2218
       },
       {
         "slug": "cookies-httponly-secure-samesite",
-        "score": 0.1398
+        "score": 0.1481
       }
     ],
     "list-virtualization-with-tanstack-virtual": [],
     "mastering-html-tabindex": [
       {
         "slug": "css-font-variant-numeric-guide",
-        "score": 0.1904
+        "score": 0.2
       },
       {
         "slug": "cookies-httponly-secure-samesite",
-        "score": 0.1291
+        "score": 0.14
       }
     ],
     "multi-paradigm-extends-modern-languages": [
       {
         "slug": "paradigm-convergence-generator-iterator-lisp",
-        "score": 0.6759
+        "score": 0.6785
       },
       {
         "slug": "functional-programming-type-system-lisp",
-        "score": 0.5577
+        "score": 0.562
       },
       {
         "slug": "multiparadigm-with-template-engine",
-        "score": 0.5094
+        "score": 0.515
       }
     ],
     "multiparadigm-async-programming-guide": [
       {
         "slug": "practical-functional-programming",
-        "score": 0.6308
+        "score": 0.6311
       },
       {
         "slug": "multi-paradigm-extends-modern-languages",
-        "score": 0.3675
+        "score": 0.3711
       },
       {
         "slug": "paradigm-convergence-generator-iterator-lisp",
-        "score": 0.3196
+        "score": 0.3219
       }
     ],
     "multiparadigm-with-template-engine": [
       {
         "slug": "multi-paradigm-extends-modern-languages",
-        "score": 0.5094
+        "score": 0.515
       },
       {
         "slug": "paradigm-convergence-generator-iterator-lisp",
-        "score": 0.4264
+        "score": 0.4318
       },
       {
         "slug": "functional-programming-type-system-lisp",
-        "score": 0.4238
+        "score": 0.4301
       }
     ],
     "named-export-vs-default-export": [
       {
         "slug": "why-i-stopped-using-barrel-files",
-        "score": 0.2479
+        "score": 0.2507
       },
       {
         "slug": "vanilla-extract-normalize-css",
-        "score": 0.1489
+        "score": 0.154
       },
       {
         "slug": "what-is-jsx",
-        "score": 0.1401
+        "score": 0.1302
       }
     ],
     "next-js-dynamic-og-image-generation": [
       {
         "slug": "vercel-server-action-issue",
-        "score": 0.1436
+        "score": 0.1473
       },
       {
         "slug": "blog-search-using-pagefind",
-        "score": 0.1415
+        "score": 0.1471
       }
     ],
     "nextjs-middleware-matcher-variable-issue": [
       {
         "slug": "vercel-server-action-issue",
-        "score": 0.1717
+        "score": 0.1727
       },
       {
         "slug": "server-component-rendering-strategies",
-        "score": 0.1587
+        "score": 0.1499
       }
     ],
     "paradigm-convergence-generator-iterator-lisp": [
       {
         "slug": "multi-paradigm-extends-modern-languages",
-        "score": 0.6759
+        "score": 0.6785
       },
       {
         "slug": "functional-programming-type-system-lisp",
-        "score": 0.6574
+        "score": 0.6601
       },
       {
         "slug": "practical-functional-programming",
-        "score": 0.5419
+        "score": 0.5434
       }
     ],
     "practical-functional-programming": [
       {
         "slug": "multiparadigm-async-programming-guide",
-        "score": 0.6308
+        "score": 0.6311
       },
       {
         "slug": "paradigm-convergence-generator-iterator-lisp",
-        "score": 0.5419
+        "score": 0.5434
       },
       {
         "slug": "functional-programming-type-system-lisp",
-        "score": 0.535
+        "score": 0.5377
+      }
+    ],
+    "react-internals-jsx-fiber": [
+      {
+        "slug": "react-internals-render-phase",
+        "score": 0.7677
+      },
+      {
+        "slug": "what-is-jsx",
+        "score": 0.5238
+      },
+      {
+        "slug": "react-internals-state-update",
+        "score": 0.5205
+      }
+    ],
+    "react-internals-render-phase": [
+      {
+        "slug": "react-internals-jsx-fiber",
+        "score": 0.7677
+      },
+      {
+        "slug": "react-internals-state-update",
+        "score": 0.665
+      },
+      {
+        "slug": "react-lazy-initialization-complete-guide",
+        "score": 0.3188
+      }
+    ],
+    "react-internals-state-update": [
+      {
+        "slug": "react-internals-render-phase",
+        "score": 0.665
+      },
+      {
+        "slug": "react-internals-jsx-fiber",
+        "score": 0.5205
+      },
+      {
+        "slug": "react-lazy-initialization-complete-guide",
+        "score": 0.3377
       }
     ],
     "react-lazy-initialization-complete-guide": [
       {
         "slug": "what-is-react-suspense",
-        "score": 0.384
+        "score": 0.3646
       },
       {
-        "slug": "sync-with-effect",
-        "score": 0.3203
+        "slug": "react-internals-state-update",
+        "score": 0.3377
       },
       {
-        "slug": "zustand-closure-deep-dive",
-        "score": 0.2789
+        "slug": "react-internals-render-phase",
+        "score": 0.3188
       }
     ],
     "react-render-props-pattern": [
       {
+        "slug": "react-internals-render-phase",
+        "score": 0.282
+      },
+      {
+        "slug": "react-internals-jsx-fiber",
+        "score": 0.1959
+      },
+      {
         "slug": "what-is-react-suspense",
-        "score": 0.2104
-      },
-      {
-        "slug": "server-component-in-client-component",
-        "score": 0.1891
-      },
-      {
-        "slug": "server-component-rendering-strategies",
-        "score": 0.1881
+        "score": 0.1901
       }
     ],
     "reduce-badge-overuse": [
       {
         "slug": "aesthetic-usability-effect",
-        "score": 0.2395
+        "score": 0.2479
       },
       {
         "slug": "hicks-law-ux",
-        "score": 0.1858
+        "score": 0.1928
       },
       {
         "slug": "being-lazy-with-ai",
-        "score": 0.18
+        "score": 0.1874
       }
     ],
     "related-posts-with-nvidia-embedding": [
       {
         "slug": "blog-search-using-pagefind",
-        "score": 0.2601
+        "score": 0.2668
       },
       {
         "slug": "being-lazy-with-ai",
-        "score": 0.2006
+        "score": 0.2101
       }
     ],
     "server-component-in-client-component": [
       {
         "slug": "server-component-rendering-strategies",
-        "score": 0.4887
+        "score": 0.4799
       },
       {
         "slug": "what-is-react-suspense",
-        "score": 0.2778
+        "score": 0.2648
       },
       {
         "slug": "vercel-server-action-issue",
-        "score": 0.2439
+        "score": 0.2405
       }
     ],
     "server-component-rendering-strategies": [
       {
         "slug": "server-component-in-client-component",
-        "score": 0.4887
+        "score": 0.4799
+      },
+      {
+        "slug": "react-internals-render-phase",
+        "score": 0.2956
       },
       {
         "slug": "what-is-react-suspense",
-        "score": 0.2472
-      },
-      {
-        "slug": "vercel-server-action-issue",
-        "score": 0.2296
+        "score": 0.2293
       }
     ],
     "sync-with-effect": [
       {
+        "slug": "react-internals-render-phase",
+        "score": 0.2981
+      },
+      {
         "slug": "react-lazy-initialization-complete-guide",
-        "score": 0.3203
+        "score": 0.298
       },
       {
-        "slug": "what-is-react-suspense",
-        "score": 0.253
-      },
-      {
-        "slug": "react-render-props-pattern",
-        "score": 0.1831
+        "slug": "react-internals-state-update",
+        "score": 0.2754
       }
     ],
     "tanstack-devtools-source-inspector-issue": [
       {
-        "slug": "what-is-jsx",
-        "score": 0.1404
+        "slug": "why-i-stopped-using-barrel-files",
+        "score": 0.1322
+      },
+      {
+        "slug": "react-internals-jsx-fiber",
+        "score": 0.1306
       },
       {
         "slug": "server-component-in-client-component",
-        "score": 0.1368
-      },
-      {
-        "slug": "why-i-stopped-using-barrel-files",
-        "score": 0.1366
+        "score": 0.1269
       }
     ],
     "threejs-about-light": [
       {
         "slug": "threejs-geometry-materials-mesh",
-        "score": 0.4741
+        "score": 0.4755
       },
       {
         "slug": "threejs-scene-renderer-camera",
-        "score": 0.3971
+        "score": 0.3962
       },
       {
         "slug": "threejs-cache-enabled-memory-leak-fix",
-        "score": 0.2319
+        "score": 0.2342
       }
     ],
     "threejs-cache-enabled-memory-leak-fix": [
       {
         "slug": "threejs-geometry-materials-mesh",
-        "score": 0.2897
+        "score": 0.2895
       },
       {
         "slug": "threejs-scene-renderer-camera",
-        "score": 0.2452
+        "score": 0.2421
       },
       {
         "slug": "threejs-about-light",
-        "score": 0.2319
+        "score": 0.2342
       }
     ],
     "threejs-geometry-materials-mesh": [
       {
         "slug": "threejs-scene-renderer-camera",
-        "score": 0.5467
+        "score": 0.5442
       },
       {
         "slug": "threejs-about-light",
-        "score": 0.4741
+        "score": 0.4755
       },
       {
         "slug": "threejs-cache-enabled-memory-leak-fix",
-        "score": 0.2897
+        "score": 0.2895
       }
     ],
     "threejs-scene-renderer-camera": [
       {
         "slug": "threejs-geometry-materials-mesh",
-        "score": 0.5467
+        "score": 0.5442
       },
       {
         "slug": "threejs-about-light",
-        "score": 0.3971
+        "score": 0.3962
       },
       {
         "slug": "threejs-cache-enabled-memory-leak-fix",
-        "score": 0.2452
+        "score": 0.2421
       }
     ],
     "typescript-typeof": [
       {
         "slug": "extract-tailwind-color-type",
-        "score": 0.198
+        "score": 0.2063
       },
       {
         "slug": "functional-programming-type-system-lisp",
-        "score": 0.178
+        "score": 0.184
       },
       {
         "slug": "why-i-stopped-using-barrel-files",
-        "score": 0.129
+        "score": 0.1329
       }
     ],
     "understanding-dpr-and-half-pixel": [
       {
         "slug": "css-font-variant-numeric-guide",
-        "score": 0.2566
+        "score": 0.2628
       },
       {
         "slug": "css-container-queries",
-        "score": 0.2483
+        "score": 0.25
       },
       {
         "slug": "what-is-oklch",
-        "score": 0.1257
+        "score": 0.133
       }
     ],
     "unify-password-input-masking": [
       {
         "slug": "css-font-variant-numeric-guide",
-        "score": 0.3072
+        "score": 0.3163
       },
       {
         "slug": "understanding-dpr-and-half-pixel",
-        "score": 0.1251
+        "score": 0.1321
       }
     ],
     "vanilla-extract-normalize-css": [
       {
         "slug": "extract-tailwind-color-type",
-        "score": 0.2011
+        "score": 0.2097
       },
       {
         "slug": "css-font-variant-numeric-guide",
-        "score": 0.1804
+        "score": 0.1887
       },
       {
         "slug": "named-export-vs-default-export",
-        "score": 0.1489
+        "score": 0.154
       }
     ],
     "vercel-server-action-issue": [
       {
         "slug": "server-component-in-client-component",
-        "score": 0.2439
+        "score": 0.2405
       },
       {
         "slug": "server-component-rendering-strategies",
-        "score": 0.2296
+        "score": 0.222
       },
       {
         "slug": "nextjs-middleware-matcher-variable-issue",
-        "score": 0.1717
+        "score": 0.1727
       }
     ],
     "what-is-graphql": [
       {
         "slug": "diving-deep-into-jwt",
-        "score": 0.1409
+        "score": 0.1463
       }
     ],
     "what-is-jsx": [
       {
+        "slug": "react-internals-jsx-fiber",
+        "score": 0.5238
+      },
+      {
+        "slug": "react-internals-render-phase",
+        "score": 0.1943
+      },
+      {
         "slug": "what-is-react-suspense",
-        "score": 0.178
-      },
-      {
-        "slug": "react-render-props-pattern",
-        "score": 0.1756
-      },
-      {
-        "slug": "sync-with-effect",
-        "score": 0.1563
+        "score": 0.1534
       }
     ],
     "what-is-oklch": [
       {
         "slug": "css-font-variant-numeric-guide",
-        "score": 0.18
+        "score": 0.1911
       },
       {
         "slug": "extract-tailwind-color-type",
-        "score": 0.1628
+        "score": 0.1744
       },
       {
         "slug": "cookies-httponly-secure-samesite",
-        "score": 0.1297
+        "score": 0.1419
       }
     ],
     "what-is-react-suspense": [
       {
         "slug": "react-lazy-initialization-complete-guide",
-        "score": 0.384
+        "score": 0.3646
       },
       {
         "slug": "server-component-in-client-component",
-        "score": 0.2778
+        "score": 0.2648
       },
       {
-        "slug": "sync-with-effect",
-        "score": 0.253
+        "slug": "react-internals-render-phase",
+        "score": 0.2431
       }
     ],
     "why-i-stopped-using-barrel-files": [
       {
         "slug": "named-export-vs-default-export",
-        "score": 0.2479
-      },
-      {
-        "slug": "tanstack-devtools-source-inspector-issue",
-        "score": 0.1366
+        "score": 0.2507
       },
       {
         "slug": "typescript-typeof",
-        "score": 0.129
+        "score": 0.1329
+      },
+      {
+        "slug": "tanstack-devtools-source-inspector-issue",
+        "score": 0.1322
       }
     ],
     "zustand-closure-deep-dive": [
       {
         "slug": "react-lazy-initialization-complete-guide",
-        "score": 0.2789
+        "score": 0.2612
       },
       {
-        "slug": "sync-with-effect",
-        "score": 0.1312
+        "slug": "react-internals-state-update",
+        "score": 0.1736
+      },
+      {
+        "slug": "react-internals-render-phase",
+        "score": 0.1331
       }
     ]
   }
