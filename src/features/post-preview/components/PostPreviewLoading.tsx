@@ -12,17 +12,20 @@ export function PostPreviewProgressBar() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <div className="absolute inset-x-0 bottom-0 h-0.5 overflow-hidden">
+    <motion.div
+      exit={{ opacity: 0, transition: { duration: 0.4 } }}
+      className="absolute inset-x-0 -bottom-px z-10 h-0.5 overflow-x-clip"
+    >
       <motion.div
-        className="h-full w-1/3 rounded-full bg-seal/70"
-        animate={shouldReduceMotion ? undefined : { x: ["-100%", "300%"] }}
+        className="h-full w-2/5 rounded-full bg-linear-to-r from-transparent via-seal to-transparent drop-shadow-[0_0_6px_var(--color-seal)]"
+        animate={shouldReduceMotion ? undefined : { x: ["-100%", "250%"] }}
         transition={{
-          duration: 1.1,
+          duration: 1.8,
           ease: "easeInOut",
           repeat: Number.POSITIVE_INFINITY,
         }}
       />
-    </div>
+    </motion.div>
   );
 }
 

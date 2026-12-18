@@ -195,7 +195,9 @@ export function PostPreviewModal({
                     <ToolbarButton label="닫기" onPress={close}>
                       <X className="size-4" />
                     </ToolbarButton>
-                    {isLoading && <PostPreviewProgressBar />}
+                    <AnimatePresence>
+                      {isLoading && <PostPreviewProgressBar />}
+                    </AnimatePresence>
                   </div>
                   <div className="relative flex-1">
                     <AnimatePresence>
