@@ -158,6 +158,8 @@ const requestOpenGraph = async (
       );
     } finally {
       clearTimeout(timer);
+      // 본문을 다 읽지 않고 끝난 응답의 연결이 남아 빌드 프로세스가 종료되지 않으므로, 끝나면 항상 끊는다
+      controller.abort();
     }
   } catch {
     return undefined;
