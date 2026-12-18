@@ -83,7 +83,7 @@ export function Markdown({ markup, slug, className }: MarkdownProps) {
               )}
               <h2
                 id={domNode.attribs.id}
-                className="group flex scroll-m-20 items-center gap-1.5 font-bold text-2xl tracking-tight"
+                className="group flex scroll-m-20 items-center gap-1.5 font-bold text-2xl tracking-tight lg:scroll-m-36"
               >
                 {domToReact(domNode.children as DOMNode[])}
                 <AnchorCopyButton anchor={`#${domNode.attribs.id}`} />
@@ -96,7 +96,7 @@ export function Markdown({ markup, slug, className }: MarkdownProps) {
             <div className="mt-10 mb-3">
               <h3
                 id={domNode.attribs.id}
-                className="group flex scroll-m-20 items-center gap-1.5 font-semibold text-xl tracking-tight"
+                className="group flex scroll-m-20 items-center gap-1.5 font-semibold text-xl tracking-tight lg:scroll-m-36"
               >
                 {domToReact(domNode.children as DOMNode[])}
                 <AnchorCopyButton anchor={`#${domNode.attribs.id}`} />
@@ -110,7 +110,7 @@ export function Markdown({ markup, slug, className }: MarkdownProps) {
             <div className="mt-10 mb-3">
               <h4
                 id={domNode.attribs.id}
-                className="group flex scroll-m-20 items-center gap-1.5 font-semibold text-lg tracking-tight"
+                className="group flex scroll-m-20 items-center gap-1.5 font-semibold text-lg tracking-tight lg:scroll-m-36"
               >
                 {domToReact(domNode.children as DOMNode[])}
                 <AnchorCopyButton anchor={`#${domNode.attribs.id}`} />
