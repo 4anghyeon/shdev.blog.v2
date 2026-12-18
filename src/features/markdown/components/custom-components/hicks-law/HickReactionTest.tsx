@@ -6,6 +6,7 @@ import type {
   HickFit,
   HickMeasurement,
 } from "#/features/markdown/components/custom-components/hicks-law/hick-law";
+import { TapHint } from "#/features/markdown/components/custom-components/hicks-law/TapHint";
 import { useHickReactionTest } from "#/features/markdown/components/custom-components/hicks-law/use-hick-reaction-test";
 
 type HickReactionTestState = ReturnType<typeof useHickReactionTest>;
@@ -53,9 +54,12 @@ function TestStage({ test }: { test: HickReactionTestState }) {
         <p className="font-bold text-3xl text-ink-strong tracking-tight lg:text-4xl">
           반응 속도 실험
         </p>
-        <TestButton tone="seal" size="large" onClick={test.start}>
-          시작
-        </TestButton>
+        <span className="relative">
+          <TestButton tone="seal" size="large" onClick={test.start}>
+            시작
+          </TestButton>
+          <TapHint tone="seal" className="top-full left-1/2 -mt-3" />
+        </span>
       </>
     );
   }
