@@ -38,6 +38,10 @@
   mask: var(--brush-stroke) center / 100% 100% no-repeat;
 }
 
+@utility mask-brush-edge {
+  mask: var(--brush-edge-y) center / 100% 100% no-repeat;
+}
+
 @utility mask-brush-frame {
   mask:
     var(--brush-edge-x) top / 100% 10px no-repeat,

@@ -1,25 +1,23 @@
-import { Quote } from "iconoir-react/solid";
 import type { ReactNode } from "react";
-import { cn } from "#/shared/lib/tailwind";
 
 interface BlockquoteProps {
   children: ReactNode;
   attribs?: Record<string, string>;
 }
 
+/** 세로 붓선 옆에 붓글씨로 쓴 인용문. data-cite가 있으면 아래에 출처를 표시한다 */
 export function Blockquote({ children, attribs }: BlockquoteProps) {
   const cite = attribs?.["data-cite"];
 
   return (
     <blockquote
-      className={cn(
-        "relative my-6 overflow-hidden rounded-r-sm border-stone-400 border-l-[3px] bg-stone-100 py-4 pr-5 pl-3 dark:border-stone-500 dark:bg-stone-700",
-      )}
+      className="before:mask-brush-edge relative my-6 bg-linear-to-r from-ink/4 to-transparent py-4 pr-5 pl-6 before:absolute before:inset-y-0 before:-left-1 before:w-3 before:bg-ink-muted/70"
       {...attribs}
     >
-      <Quote className="rotate-180 text-stone-400 dark:text-stone-500" />
-      <div className="pl-6 italic leading-7 [&>p]:m-0">{children}</div>
-      {cite && <p className={cn("mt-3 pl-6 text-sm not-italic")}>- {cite}</p>}
+      <div className="break-keep font-dokdo text-2xl text-ink-strong [font-synthesis:none] [&>*]:m-0 [&>*]:leading-[1.35]">
+        {children}
+      </div>
+      {cite && <p className="mt-2 text-ink-muted text-sm">- {cite}</p>}
     </blockquote>
   );
 }
