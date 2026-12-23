@@ -1,0 +1,361 @@
+---
+title: 'React 내부 이해하기 4 - 커밋, Hook, 서버 렌더링'
+description: '커밋 단계에서 DOM이 바뀌는 순서와 Hook이 Fiber에 붙어 있는 방식, 서버 렌더링과 하이드레이션을 소스 코드로 따라가 본다.'
+published: '2026-12-23'
+tags: ['React']
+series: 'react-internals'
+---
+
+> [!NOTE]
+> 이 글에서 인용한 코드는 main 브랜치(19.3.0 개발 버전) 기준이며, 흐름에 필요한 부분만 남기고 간략화했다.
+
+## 커밋 단계
+
+[3편](/ko/post/react-internals-render-phase)에서 렌더 단계가 workInProgress 트리를 완성하고, 커밋할 일을 표시로 남기는 과정까지 봤다. 렌더가 끝나면 `commitRoot`가 실행된다. 커밋은 실제 DOM을 바꾸기 때문에 쪼개지 않고 한 태스크 안에서 끝까지 실행된다. 순서를 코드 위치와 함께 정리하면 다음과 같다.
+
+```js pathname="packages/react-reconciler/src/ReactFiberWorkLoop"
+function commitRoot(root, finishedWork, lanes /* ... */) {
+  // ...
+  commitBeforeMutationEffects(root, finishedWork, lanes);
+  flushMutationEffects();
+  flushLayoutEffects();
+  // ...
+}
+
+function flushMutationEffects() {
+  // ...
+  commitMutationEffects(root, finishedWork, lanes);
+  // ...
+  root.current = finishedWork; // [!code highlight]
+}
+
+function flushLayoutEffects() {
+  // ...
+  commitLayoutEffects(finishedWork, root, lanes);
+  // ...
+}
+```
+
+1. **Before mutation**
+
+   스크롤 위치처럼 DOM이 바뀌기 전에 읽어 둬야 할 값을 읽는다. 클래스 컴포넌트의 `getSnapshotBeforeUpdate`가 이때 실행된다.
+
+2. **Mutation**
+
+   렌더 단계가 남긴 표시를 따라 내려가며, 새로 생긴 노드는 붙이고, 바뀐 노드는 고치고, 사라진 노드는 지운다.
+
+3. **트리 교체**
+
+   `root.current = finishedWork` 한 줄로 workInProgress 트리가 current 트리가 된다. 이전 트리는 다음 렌더의 작업 공간으로 재사용된다.
+
+4. **Layout**
+
+   ref를 연결하고 `useLayoutEffect`를 실행한다. 아직 브라우저가 화면을 그리기 전이다.
+
+Mutation 단계가 트리 전체를 뒤지지 않는 이유는 렌더 단계에서 미리 모아 둔 표시 덕분이다. 렌더 단계는 Fiber 하나를 마무리할 때마다 자식들에 붙은 표시를 모아 자기 `subtreeFlags`에 올려 둔다. 2편의 `childLanes`가 "아래에 렌더할 일이 있다"는 표시였다면, `subtreeFlags`는 "아래에 커밋할 일이 있다"는 표시다. 커밋 단계는 이 값이 비어 있는 서브트리를 통째로 건너뛴다.
+
+### useEffect는 언제 실행될까
+
+`useEffect`는 커밋 단계 안에서 바로 실행되지 않는다. `commitRoot`는 실행할 `useEffect`가 있으면 Scheduler에 별도 태스크를 예약해 둔다.
+
+```js pathname="packages/react-reconciler/src/ReactFiberWorkLoop"
+if (
+  (finishedWork.subtreeFlags & passiveSubtreeMask) !== NoFlags ||
+  (finishedWork.flags & passiveSubtreeMask) !== NoFlags
+) {
+  scheduleCallback(NormalSchedulerPriority, () => {
+    flushPassiveEffects();
+    return null;
+  });
+}
+```
+
+단, 커밋 마지막에 예외가 하나 있다.
+
+```js pathname="packages/react-reconciler/src/ReactFiberWorkLoop"
+// If the passive effects are the result of a discrete render, flush them
+// synchronously at the end of the current task so that the result is
+// immediately observable.
+if (includesSyncLane(pendingEffectsLanes)) {
+  flushPendingEffects(); // [!code highlight]
+}
+```
+
+클릭이나 입력처럼 가장 급한 Lane(`SyncLane`)으로 일어난 렌더라면 `useEffect`까지 같은 태스크에서 실행한다. 사용자가 직접 일으킨 이벤트의 결과는 바로 확인할 수 있어야 한다는 판단이다. 트랜지션 렌더라면 예약된 태스크가 페인트 이후에 실행한다.
+
+2편의 `SearchBox`에 "무선"을 입력해서, 필터링 결과를 반영하는 렌더가 끝난 상황을 이어서 보자. "USB 허브"가 목록에서 빠지고, 트랜지션이 끝나면서 "검색 중" 표시도 사라진다. 커밋 단계에서 DOM과 화면, 그리고 React가 현재 화면의 트리로 보는 트리가 어떤 순서로 바뀌는지 단계를 넘기며 확인해 보자.
+
+<CommitPhaseStepper></CommitPhaseStepper>
+
+## Hook과 Fiber
+
+컴포넌트는 렌더할 때마다 처음부터 다시 호출되는 함수다. 함수 안의 지역 변수는 호출이 끝나면 사라지는데, `useState`는 지난 렌더의 값을 그대로 기억한다. 값이 함수 바깥 어딘가에 저장돼 있다는 뜻이고, 그 자리가 바로 컴포넌트의 Fiber다.
+
+[2편](/ko/post/react-internals-state-update#업데이트-객체와-대기열)에서 `useState`를 처음 호출하면 상태를 담을 Hook 객체와 업데이트 대기열이 함께 만들어진다는 것까지 봤다. 여기서는 그 Hook 객체가 어떻게 만들어지고, Fiber에 어떻게 붙어 있는지 살펴보자.
+
+### useState는 어디에 구현돼 있을까
+
+우리가 `react` 패키지에서 가져다 쓰는 `useState`는 상태를 직접 만들거나 저장하지 않는다. 호출을 받으면 `ReactSharedInternals.H`에 들어 있는 객체에 그대로 넘길 뿐이다. 이 객체를 디스패처라고 부른다.
+
+```js pathname="packages/react/src/ReactHooks"
+function resolveDispatcher() {
+  const dispatcher = ReactSharedInternals.H;
+  // ...
+  return dispatcher;
+}
+
+export function useState(initialState) {
+  const dispatcher = resolveDispatcher();
+  return dispatcher.useState(initialState);
+}
+```
+
+디스패처를 넣어 주는 쪽은 reconciler다. 함수 컴포넌트를 호출하기 직전에, 처음 렌더인지 리렌더인지에 따라 다른 디스패처를 넣는다.
+
+```js pathname="packages/react-reconciler/src/ReactFiberHooks"
+export function renderWithHooks(current, workInProgress, Component, props, secondArg, nextRenderLanes) {
+  // ...
+  workInProgress.memoizedState = null;
+  workInProgress.updateQueue = null;
+
+  ReactSharedInternals.H =
+    current === null || current.memoizedState === null
+      ? HooksDispatcherOnMount
+      : HooksDispatcherOnUpdate;
+
+  let children = Component(props, secondArg); // [!code highlight]
+  // ...
+  finishRenderingHooks(current, workInProgress, Component);
+  return children;
+}
+```
+
+처음 렌더라면 Hook 객체를 새로 만드는 디스패처가, 리렌더라면 이전 렌더의 Hook 객체를 이어받는 디스패처가 들어간다. 똑같이 `useState`를 호출해도 언제 호출하느냐에 따라 실제로 실행되는 함수가 다르다.
+
+컴포넌트 호출이 끝나면 `H`에는 Hook을 호출하는 순간 에러를 던지는 디스패처가 들어간다. 이벤트 핸들러나 `setTimeout` 안에서 Hook을 호출하면 "Invalid hook call" 에러가 나는 이유다.
+
+### Hook을 조건문 안에서 호출하면 안 되는 이유
+
+처음 렌더할 때는 Hook을 호출할 때마다 `mountWorkInProgressHook`이 Hook 객체를 하나 만든다.
+
+```js pathname="packages/react-reconciler/src/ReactFiberHooks"
+function mountWorkInProgressHook() {
+  const hook = {
+    memoizedState: null,
+    baseState: null,
+    baseQueue: null,
+    queue: null,
+    next: null,
+  };
+
+  if (workInProgressHook === null) {
+    currentlyRenderingFiber.memoizedState = workInProgressHook = hook;
+  } else {
+    workInProgressHook = workInProgressHook.next = hook; // [!code highlight]
+  }
+  return workInProgressHook;
+}
+```
+
+첫 번째 Hook 객체는 Fiber의 `memoizedState`에 연결되고, 그다음부터는 앞 Hook 객체의 `next`에 붙는다. 그래서 한 컴포넌트의 Hook 객체들은 호출한 순서대로 한 줄로 이어진다. `SearchBox`라면 `query`의 `useState`, `filter`의 `useState` 순서로 이어지고, 그 뒤에 `useTransition`이 쓰는 Hook 객체가 붙는다. 각 Hook 객체는 자기 상태 값과 업데이트 대기열을 들고 있다.
+
+리렌더할 때는 Hook 객체를 새로 만들지 않는다. 이전 렌더의 목록을 처음부터 한 칸씩 따라가며 복제해서 쓴다. 이때 React는 Hook을 이름으로 찾지 않는다. 첫 번째로 호출된 Hook에는 목록의 첫 번째 객체를, 두 번째로 호출된 Hook에는 두 번째 객체를 내줄 뿐이다.
+
+그래서 Hook을 호출하는 순서와 개수는 렌더마다 같아야 한다. 조건문 안에서 Hook을 호출하면 어떤 렌더에서는 호출되고 어떤 렌더에서는 건너뛰게 된다. 하나가 빠지면 그 뒤의 Hook들이 한 칸씩 당겨져서, 다른 Hook의 객체를 받는다.
+
+`SearchBox`에 페이지 번호를 담는 `page` 상태를 추가하고, `filter`의 `useState`를 `showFilter`라는 조건문 안으로 옮겼다고 해 보자. 이전 렌더에서는 `showFilter`가 true였는데, 리렌더에서 false가 됐다. 두 렌더를 번갈아 눌러 비교해 보자.
+
+<HookSlotsDemo></HookSlotsDemo>
+
+`page`에 `filter`의 값이 들어가도 React는 그 자리에서 알아차리지 못한다. 컴포넌트 호출이 다 끝나고 Hook 호출 횟수를 이전 렌더와 비교하고 나서야 에러를 던진다. 그사이 컴포넌트 코드는 잘못된 값으로 실행된다. 개발 모드에서는 Hook의 호출 순서가 바뀌었다는 경고를 콘솔에 먼저 띄워 준다.
+
+### Hook은 Lane에 맞는 업데이트만 적용한다
+
+[3편](/ko/post/react-internals-render-phase#렌더-중단과-재시작)에서 트랜지션을 켜고 "ㅋ"를 입력하면, 입력창이 먼저 바뀌고 목록은 조금 뒤에 바뀌는 것을 봤다. 그런데 `setQuery`와 `setFilter`는 `onChange` 안에서 함께 호출됐다. 입력창이 바뀌는 첫 렌더에서 `filter`는 왜 같이 바뀌지 않았을까?
+
+답은 리렌더 때 `useState`가 새 상태를 계산하는 방식에 있다. 이 계산은 `updateReducerImpl`이 맡는다.
+
+```js pathname="packages/react-reconciler/src/ReactFiberHooks"
+function updateReducerImpl(hook, current, reducer) {
+  // ...
+  let update = first;
+  do {
+    const updateLane = update.lane;
+    // ...
+    const shouldSkipUpdate = !isSubsetOfLanes(renderLanes, updateLane); // [!code highlight]
+
+    if (shouldSkipUpdate) {
+      const clone = { lane: updateLane, action: update.action /* ... */ };
+      // ...
+    } else {
+      // ...
+      newState = update.hasEagerState
+        ? update.eagerState
+        : reducer(newState, update.action);
+    }
+    update = update.next;
+  } while (update !== null && update !== first);
+  // ...
+}
+```
+
+대기열의 업데이트를 하나씩 보면서, 그 업데이트의 Lane이 이번 렌더의 Lane에 포함되는지 확인한다.
+
+1. **포함되면 적용한다.**
+
+   업데이트를 지금 상태에 적용해 새 상태를 만든다. set 함수를 호출할 때 [미리 계산해 둔 값](/ko/post/react-internals-state-update#같은-값이면-렌더를-예약하지-않는다)이 있으면 다시 계산하지 않고 그 값을 쓴다.
+
+2. **포함되지 않으면 남겨 둔다.**
+
+   이번 렌더에서는 적용하지 않고, 복제해서 대기열에 그대로 둔다. 이 업데이트는 자기 Lane을 렌더할 때 다시 꺼내진다.
+
+이제 "ㅋ"를 입력한 직후를 다시 보자.
+
+- **급한 렌더**
+
+  `query`의 업데이트는 가장 급한 Lane이라 적용되고, `filter`의 업데이트는 트랜지션 Lane이라 대기열에 남는다. 그래서 `query`는 "ㅋ"가 되고 `filter`는 이전 값을 유지한다. 이 결과가 커밋되면서 입력창만 먼저 바뀐다.
+
+- **트랜지션 렌더**
+
+  남겨 둔 `filter`의 업데이트가 이번에는 Lane이 맞아서 적용된다. `filter`도 "ㅋ"가 되고, 목록이 새로 그려진다.
+
+같은 컴포넌트에서 같은 `useState`를 호출해도, 지금 어떤 Lane을 렌더하느냐에 따라 돌려받는 값이 달라진다. 2편에서 업데이트에 붙인 Lane은 렌더할 곳을 고를 때뿐 아니라, Hook이 상태를 계산할 때도 이렇게 쓰인다.
+
+## 서버 렌더링
+
+지금까지 본 과정은 모두 브라우저에서 일어난다. Next.js 같은 프레임워크로 서버 렌더링을 쓰면, 브라우저가 렌더를 시작하기 전에 서버가 먼저 일을 한다. 서버가 만들어 보내는 결과물은 두 가지다.
+
+1. **HTML**
+
+   자바스크립트가 로드되기 전에도 첫 화면을 바로 보여 주기 위해 보낸다. `react-dom/server`의 Fizz라는 렌더러가 만든다.
+
+2. **RSC 페이로드**
+
+   서버 컴포넌트를 실행한 결과를 브라우저의 React에 전달하기 위해 보낸다. `react-server`의 Flight라는 렌더러가 만든다.
+
+서버는 한 번 렌더해서 보내면 끝이다. 이전 트리와 비교하거나, 렌더를 멈췄다가 이어 갈 일이 없다. 그래서 지금까지 본 reconciler를 쓰지 않고, 서버 전용 렌더러를 따로 둔다.
+
+### RSC 페이로드
+
+[1편](/ko/post/react-internals-jsx-fiber#react-엘리먼트가-전달되는-방식)에서 서버 컴포넌트의 결과는 문자열로 바꿔서 브라우저로 보낸다고 했다. 그 문자열이 RSC 페이로드다. Flight는 이 문자열을 한 줄씩 만들고, 줄마다 맨 앞에 "번호:종류" 형태의 머리를 붙인다.
+
+```js pathname="packages/react-server/src/ReactFlightServer"
+function serializeRowHeader(tag, id) {
+  return id.toString(16) + ':' + tag;
+}
+
+function serializeLazyID(id) {
+  return '$L' + id.toString(16);
+}
+```
+
+예제의 검색 페이지라면 페이로드는 대략 이런 모양이다.
+
+```plaintext
+1:I["./search-box.tsx",["chunk-a1b2.js"],"SearchBox"]
+0:["$","main",null,{"children":[["$","h1",null,{"children":"상품 목록"}],["$","$L1",null,{"products":[...]}]]}]
+```
+
+- **0번 줄**
+
+  페이지의 React 엘리먼트 트리다. `["$","main",null,{...}]`는 type이 `main`, key가 `null`, props가 `{...}`인 React 엘리먼트를 배열로 적은 것이다. 맨 앞의 `"$"`는 이 배열이 React 엘리먼트라는 표시다.
+
+- **1번 줄**
+
+  클라이언트 컴포넌트인 `SearchBox`가 어느 파일에 있는지 알려 준다. 종류 자리의 `I`는 import를 뜻한다.
+
+- **`$L1`**
+
+  "1번 줄을 보라"는 참조다. `SearchBox` 엘리먼트의 type 자리에 함수 대신 이 참조가 들어 있다.
+
+정리하면 서버 컴포넌트는 실행이 끝난 결과만 페이로드에 남고, 코드는 브라우저로 가지 않는다. 클라이언트 컴포넌트는 "이 파일의 이 컴포넌트를 쓰라"는 위치 정보로만 남는다. 브라우저의 React는 이 위치를 보고 해당 코드를 불러와 렌더한다.
+
+### Suspense 스트리밍
+
+Fizz가 HTML을 만들 때 데이터가 늦게 오는 부분이 있으면, 그 부분 때문에 페이지 전체를 기다리게 하고 싶지 않다. 그래서 Suspense 경계를 기준으로, 준비된 부분부터 먼저 보내고 늦은 부분은 나중에 이어서 보낸다.
+
+나중에 바꿔 끼울 자리를 찾으려면 표시가 필요하다. Fizz는 Suspense 경계의 앞뒤를 HTML 주석으로 감싸고, 주석 내용으로 경계의 상태를 적어 둔다. 브라우저 쪽 코드에 그 값들이 정의돼 있다.
+
+```js pathname="packages/react-dom-bindings/src/client/ReactFiberConfigDOM"
+const SUSPENSE_START_DATA = '$';
+const SUSPENSE_END_DATA = '/$';
+const SUSPENSE_PENDING_START_DATA = '$?';
+const SUSPENSE_QUEUED_START_DATA = '$~';
+const SUSPENSE_FALLBACK_START_DATA = '$!';
+```
+
+`<!--$-->`는 콘텐츠가 다 들어온 경계, `<!--$?-->`는 아직 콘텐츠를 기다리는 경계다. 서버에서 렌더하다 실패해서 브라우저가 대신 렌더해야 하는 경계는 `<!--$!-->`로 표시된다. 상품 리뷰를 Suspense로 감쌌다고 할 때, 리뷰가 늦게 오면 HTML이 어떻게 바뀌는지 단계를 넘기며 확인해 보자.
+
+<StreamingBoundaryStepper></StreamingBoundaryStepper>
+
+교체를 맡는 `$RC`는 HTML 안에 직접 들어 있는 짧은 스크립트다. 그래서 React 번들이 아직 로드되지 않았어도 동작한다. 교체가 끝난 뒤에도 주석은 그대로 남아서, 다음에 볼 하이드레이션 단계가 각 경계의 상태를 알아내는 표지판으로 쓴다.
+
+## 하이드레이션
+
+서버가 보낸 HTML 덕분에 화면은 이미 보인다. 하지만 이 상태에서는 버튼을 눌러도 아무 일도 일어나지 않는다. 브라우저의 React에는 아직 이 화면에 해당하는 Fiber 트리가 없고, 이벤트 핸들러도 연결돼 있지 않기 때문이다. 서버가 만든 DOM 위에 Fiber 트리를 맞춰 올리고 이벤트를 연결하는 과정이 하이드레이션이다.
+
+### 이미 있는 DOM 노드를 Fiber에 연결하기
+
+`hydrateRoot`도 `createRoot`와 같은 작업 루프로 [렌더 단계](/ko/post/react-internals-render-phase#렌더-단계)를 진행한다. 컴포넌트를 호출하고 Fiber를 만드는 과정은 똑같다. 다른 점은 `div`, `input` 같은 HTML 태그 Fiber를 처리할 때다. 평소라면 DOM 노드를 새로 만들지만, 하이드레이션 중에는 서버가 만들어 둔 노드를 찾아서 그대로 쓴다.
+
+```js pathname="packages/react-reconciler/src/ReactFiberHydrationContext"
+function tryToClaimNextHydratableInstance(fiber) {
+  if (!isHydrating) {
+    return;
+  }
+  // ...
+  const nextInstance = nextHydratableInstance;
+  if (
+    !nextInstance ||
+    !tryHydrateInstance(fiber, nextInstance, currentHostContext)
+  ) {
+    throwOnHydrationMismatch(fiber); // [!code highlight]
+  }
+}
+
+function tryHydrateInstance(fiber, nextInstance, hostContext) {
+  const instance = canHydrateInstance(nextInstance, fiber.type, fiber.pendingProps /* ... */);
+  if (instance !== null) {
+    fiber.stateNode = instance; // [!code highlight]
+    // ...
+    return true;
+  }
+  return false;
+}
+```
+
+쉽게 말해 React는 서버가 보낸 HTML을 앞에서부터 차례로 훑으면서, Fiber마다 짝이 되는 DOM 노드를 찾아 준다.
+
+`SearchBox`로 예를 들어 보자. 렌더하다가 `section` Fiber를 만나면, 서버 HTML에서 지금 차례인 노드가 정말 `<section>`인지 확인한다. 맞으면 그 `<section>`을 이 Fiber의 DOM 노드로 정한다. 코드의 `fiber.stateNode = instance`가 바로 이 줄이다. 다음으로 `input` Fiber를 만나면 그다음 노드가 `<input>`인지 확인하고, 같은 식으로 끝까지 짝을 지어 간다.
+
+짝을 지을 때 React는 반대로 DOM 노드 쪽에도 짝이 된 Fiber를 기록해 둔다. 이게 이벤트 핸들러가 동작하게 되는 핵심이다. `onClick` 같은 핸들러는 DOM 노드에 직접 붙지 않고, Fiber의 props 안에 들어 있다. 클릭이 일어나면 React는 클릭된 DOM 노드에 기록된 Fiber를 찾아서, 그 Fiber의 props에서 핸들러를 꺼내 실행한다. 그래서 DOM 노드와 Fiber가 짝지어지는 순간, 그 노드의 핸들러도 동작할 수 있게 된다.
+
+하이드레이션은 이렇게 이미 있는 DOM 노드에 Fiber를 짝지어 줄 뿐, 새 노드를 만들지 않는다. 그래서 커밋 단계에서도 DOM에 붙일 것이 없다.
+
+### 서버와 브라우저의 결과가 다르면
+
+짝을 짓다가 서버 HTML과 맞지 않는 노드를 만나면 어떻게 될까. 예를 들어 서버 HTML에는 `<p>`가 있는데, 브라우저에서 렌더한 결과는 `<span>`이라면 둘을 짝지을 수 없다.
+
+이때 React는 그 부분의 서버 HTML을 믿을 수 없다고 보고 버린 다음, 브라우저에서 새로 렌더한다. 버리는 범위는 문제가 생긴 곳을 감싸는 가장 가까운 Suspense 경계까지다. 감싸는 경계가 없으면 페이지 전체를 버린다. 서버에서 미리 렌더해 둔 의미가 그만큼 사라지고, 콘솔에는 하이드레이션 에러가 찍힌다.
+
+이런 불일치는 서버와 브라우저에서 렌더 결과가 달라지는 코드에서 생긴다.
+
+```jsx
+function Clock() {
+  return <p>{new Date().toLocaleTimeString()}</p>;
+}
+```
+
+서버에서 렌더한 시각과 브라우저에서 렌더한 시각이 달라서 글자가 어긋난다. `Math.random()`을 쓰거나, `typeof window`로 서버인지 브라우저인지 나눠서 다른 내용을 그리는 코드도 마찬가지다.
+
+## 요약
+
+<SeriesSummarySteps></SeriesSummarySteps>
+
+---
+**참고**
+- [facebook/react](https://github.com/facebook/react)
+- [Understanding React internals - Alexandre Trotel](https://www.alexandretrotel.org/articles/understanding-react-internals/introduction)
+- [React Fiber Architecture - Andrew Clark](https://github.com/acdlite/react-fiber-architecture)
+- [Internals FAQ - React 레거시 문서](https://legacy.reactjs.org/docs/faq-internals.html)
+- [Preserving and Resetting State - React 공식 문서](https://react.dev/learn/preserving-and-resetting-state)

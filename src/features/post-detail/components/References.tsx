@@ -12,7 +12,7 @@ export function References({ items }: ReferencesProps) {
 
   return (
     <section
-      className="mt-14"
+      className="mt-20 md:mt-32"
       data-pagefind-ignore="all"
       aria-label="참고 자료"
     >

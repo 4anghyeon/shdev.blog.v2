@@ -141,7 +141,7 @@ React 엘리먼트의 `type`에 들어 있는 `ProductItem`은 메모리에 있�
 - **서버 컴포넌트**는 서버에서 미리 호출해 두고, 함수 대신 호출 결과인 React 엘리먼트만 보낸다.
 - **클라이언트 컴포넌트**는 함수 대신 "`search-box.tsx` 파일의 `SearchBox`를 쓰면 된다" 같은 위치 정보만 보낸다. 브라우저는 내려받은 자바스크립트 번들에서 그 함수를 찾아 쓴다.
 
-서버 컴포넌트에서 클라이언트 컴포넌트로 `onClick` 같은 함수를 props로 넘기면 에러가 나는 것도 같은 이유다. 함수는 문자열로 보낼 방법이 없다. 이렇게 문자열로 바꾼 결과가 실제로 어떻게 생겼는지는 4편의 RSC 페이로드에서 다시 살펴본다.
+서버 컴포넌트에서 클라이언트 컴포넌트로 `onClick` 같은 함수를 props로 넘기면 에러가 나는 것도 같은 이유다. 함수는 문자열로 보낼 방법이 없다. 이렇게 문자열로 바꾼 결과가 실제로 어떻게 생겼는지는 [4편의 RSC 페이로드](/ko/post/react-internals-commit-hook-ssr#rsc-페이로드)에서 다시 살펴본다.
 
 다시 브라우저로 돌아와 보자. 컴포넌트는 렌더할 때마다 다시 호출되고, 그때마다 `jsx()`도 다시 실행된다. 즉, **React 엘리먼트는 렌더할 때마다 새로 만들어졌다가 버려지는 일회용 객체다.** 그런데 `useState`로 만든 상태나 화면에 붙어 있는 DOM 노드는 렌더가 몇 번 일어나도 그대로 남아 있어야 한다. 버려지는 React 엘리먼트 대신 이런 정보를 들고 있는 것이 바로 Fiber다.
 
@@ -389,7 +389,7 @@ function flushMutationEffects() {
 }
 ```
 
-`root.current = finishedWork` 한 줄로 `workInProgress` 트리가 `current` 트리가 된다. 이 교체는 커밋 단계에서 실제 DOM을 모두 고친 바로 다음에 일어난다. DOM이 새 결과로 바뀐 뒤에야 새 트리가 화면에 반영된 트리가 되는 셈이다. 커밋 단계에서 일어나는 나머지 일은 4편에서 다시 본다.
+`root.current = finishedWork` 한 줄로 `workInProgress` 트리가 `current` 트리가 된다. 이 교체는 커밋 단계에서 실제 DOM을 모두 고친 바로 다음에 일어난다. DOM이 새 결과로 바뀐 뒤에야 새 트리가 화면에 반영된 트리가 되는 셈이다. 커밋 단계에서 일어나는 나머지 일은 [4편](/ko/post/react-internals-commit-hook-ssr#커밋-단계)에서 다시 본다.
 
 이렇게 화면과 연결된 트리와 작업하는 트리를 나눠 둔 덕분에, React는 렌더 도중에 작업을 멈추거나 통째로 버려도 화면에 영향을 주지 않는다. 그리고 커밋이 끝나면 이전 `current` 트리는 버려지지 않고, 다음 렌더의 `workInProgress` 트리로 다시 쓰인다.
 
@@ -398,7 +398,7 @@ function flushMutationEffects() {
 ---
 **참고**
 - [facebook/react](https://github.com/facebook/react)
-- [Understanding React internals - Alexandre Trotel](https://www.alexandretrotel.org/articles/understanding-react-internals)
+- [Understanding React internals - Alexandre Trotel](https://www.alexandretrotel.org/articles/understanding-react-internals/introduction)
 - [React Fiber Architecture - Andrew Clark](https://github.com/acdlite/react-fiber-architecture)
 - [Internals FAQ - React 레거시 문서](https://legacy.reactjs.org/docs/faq-internals.html)
 - [Preserving and Resetting State - React 공식 문서](https://react.dev/learn/preserving-and-resetting-state)
