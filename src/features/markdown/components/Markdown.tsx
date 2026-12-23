@@ -32,7 +32,7 @@ const alertVariants = cva(
         warning:
           "bg-pigment-ochre/5 before:bg-pigment-ochre/55 [&>p>svg]:fill-pigment-ochre [&>p]:first:text-pigment-ochre",
         caution:
-          "bg-seal/5 before:bg-seal/55 [&>p>svg]:fill-seal [&>p]:first:text-seal",
+          "border-l-2 bg-paper bg-seal/5 before:bg-seal/55 [&>p>svg]st:text-seal",
       },
     },
   },
