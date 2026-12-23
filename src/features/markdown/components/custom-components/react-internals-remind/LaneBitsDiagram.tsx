@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { DiagramPanel } from "#/features/markdown/components/custom-components/DiagramPanel";
 import { cn } from "#/shared/lib/tailwind";
 
 type LaneGroup = {
@@ -74,8 +75,8 @@ const ZONE_LEGEND: { zone: Zone; label: string }[] = [
 ];
 
 const ZONE_CLASS: Record<Zone, string> = {
-  upper: "border-line text-ink",
-  pivot: "border-seal bg-seal-surface font-semibold text-seal",
+  upper: "border-transparent text-ink",
+  pivot: "border-seal font-semibold text-seal",
   lower: "border-pigment-indigo text-pigment-indigo",
 };
 
@@ -120,10 +121,10 @@ function BitRow({ value, pivot, isResult = false, onToggle }: BitRowProps) {
         const on = isSet(value, bit);
         const zoneClass =
           isResult && !on
-            ? "border-line-subtle text-ink-faint"
+            ? "border-transparent text-ink-faint"
             : ZONE_CLASS[getZone(bit, pivot)];
         const cellClass = cn(
-          "flex h-7 items-center justify-center rounded-xs border bg-paper-solid",
+          "flex h-7 items-center justify-center rounded-xs border bg-background",
           zoneClass,
         );
 
@@ -196,11 +197,8 @@ export function LaneBitsDiagram() {
       : `${LOW_LANE_NAMES[pivot]} (${pivot}번 비트)`;
 
   return (
-    <div className="hanji space-y-5 rounded-xs border border-line bg-paper p-3 text-sm sm:p-5">
-      <section className="space-y-2">
-        <p className="font-semibold text-ink-muted text-xs">
-          31비트 정수 하나에 담긴 Lane
-        </p>
+    <div className="space-y-1.5 text-sm">
+      <DiagramPanel title="31비트 정수 하나에 담긴 Lane">
         <div className="flex gap-px">
           {cells.map((bit) => {
             const group = findGroup(bit);
@@ -208,10 +206,8 @@ export function LaneBitsDiagram() {
               <span
                 key={bit}
                 className={cn(
-                  "h-6 min-w-0 flex-1 rounded-xs bg-paper-solid",
-                  group
-                    ? cn("border-2", group.cellClass)
-                    : "border border-line-subtle",
+                  "h-6 min-w-0 flex-1 rounded-xs bg-background",
+                  group && cn("border-2", group.cellClass),
                 )}
               />
             );
@@ -236,27 +232,25 @@ export function LaneBitsDiagram() {
             </li>
           ))}
         </ul>
-      </section>
+      </DiagramPanel>
 
-      <section className="space-y-4 border-line-subtle border-t pt-4">
-        <div className="space-y-2">
-          <p className="font-semibold text-ink-muted text-xs">
-            가장 급한 Lane 고르기 (하위 10비트)
-          </p>
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-ink-muted text-xs">
-            {ZONE_LEGEND.map(({ zone, label }) => (
-              <li key={zone} className="flex items-center gap-1.5">
-                <span
-                  className={cn(
-                    "inline-block size-3 rounded-xs border bg-paper-solid",
-                    ZONE_CLASS[zone],
-                  )}
-                />
-                {label}
-              </li>
-            ))}
-          </ul>
-        </div>
+      <DiagramPanel
+        title="가장 급한 Lane 고르기 (하위 10비트)"
+        className="space-y-4"
+      >
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-ink-muted text-xs">
+          {ZONE_LEGEND.map(({ zone, label }) => (
+            <li key={zone} className="flex items-center gap-1.5">
+              <span
+                className={cn(
+                  "inline-block size-3 rounded-xs border bg-background",
+                  ZONE_CLASS[zone],
+                )}
+              />
+              {label}
+            </li>
+          ))}
+        </ul>
 
         <div className="grid max-w-md grid-cols-10 gap-0.5 text-center font-ubuntu-mono text-[10px] text-ink-faint sm:gap-1">
           {VIEW_BIT_ORDER.map((bit) => (
@@ -295,7 +289,7 @@ export function LaneBitsDiagram() {
           </StepRow>
         </ol>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-line-subtle border-t pt-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <p className="text-ink">
             가장 급한 Lane:{" "}
             <span className="font-semibold font-ubuntu-mono text-seal">
@@ -310,7 +304,7 @@ export function LaneBitsDiagram() {
             처음 값으로
           </button>
         </div>
-      </section>
+      </DiagramPanel>
     </div>
   );
 }

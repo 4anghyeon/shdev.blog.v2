@@ -1,5 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { type PropsWithChildren, useEffect, useState } from "react";
+import { DiagramPanel } from "#/features/markdown/components/custom-components/DiagramPanel";
 import { HickLamp } from "#/features/markdown/components/custom-components/hicks-law/HickLamp";
 import { HickResultChart } from "#/features/markdown/components/custom-components/hicks-law/HickResultChart";
 import type {
@@ -19,12 +20,12 @@ export function HickReactionTest() {
   const test = useHickReactionTest();
 
   return (
-    <div className="hanji relative flex min-h-96 flex-col items-center justify-center gap-6 rounded-xs border border-line bg-paper px-5 py-8 text-center">
+    <DiagramPanel className="relative flex min-h-96 flex-col items-center justify-center gap-6 space-y-0 px-5 py-8 text-center sm:px-5 sm:py-8">
       <TestStage test={test} />
       {test.phase === "stimulus" && test.idleDeadline !== null && (
         <IdleCountdown deadline={test.idleDeadline} />
       )}
-    </div>
+    </DiagramPanel>
   );
 }
 

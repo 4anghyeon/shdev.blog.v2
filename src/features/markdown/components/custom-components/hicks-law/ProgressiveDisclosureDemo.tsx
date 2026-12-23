@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DiagramPanel } from "#/features/markdown/components/custom-components/DiagramPanel";
 import { TapHint } from "#/features/markdown/components/custom-components/hicks-law/TapHint";
 import { cn } from "#/shared/lib/tailwind";
 
@@ -35,7 +36,7 @@ export function ProgressiveDisclosureDemo() {
   const restart = () => setAnswers([]);
 
   return (
-    <div className="hanji flex flex-col items-center gap-6 rounded-xs border border-line bg-paper p-5">
+    <DiagramPanel className="flex flex-col items-center gap-6 space-y-0 p-5 sm:p-5">
       <div className="w-full rounded-xs bg-stone-900 text-left font-ubuntu-mono text-sm text-stone-200 shadow-lg">
         <div className="flex gap-1.5 border-stone-700 border-b px-3 py-2">
           <span className="size-2.5 rounded-full bg-stone-600" />
@@ -83,7 +84,7 @@ export function ProgressiveDisclosureDemo() {
           </button>
         </>
       )}
-    </div>
+    </DiagramPanel>
   );
 }
 

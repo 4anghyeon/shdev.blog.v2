@@ -1,3 +1,4 @@
+import { DiagramPanel } from "#/features/markdown/components/custom-components/DiagramPanel";
 import { cn } from "#/shared/lib/tailwind";
 import { StepPlayerButtons } from "./StepPlayerButtons";
 import { useStepPlayer } from "./useStepPlayer";
@@ -71,11 +72,10 @@ export function StreamingBoundaryStepper() {
   const current = STEPS[step];
 
   return (
-    <div className="hanji space-y-4 rounded-xs border border-line bg-paper p-3 text-sm sm:p-5">
-      <div className="grid gap-4 sm:grid-cols-[3fr_2fr]">
-        <section className="space-y-2">
-          <p className="font-semibold text-ink-muted text-xs">브라우저 DOM</p>
-          <div className="min-h-60 overflow-x-auto rounded-xs border border-line-subtle bg-paper-solid py-2 text-xs leading-6">
+    <div className="space-y-1.5 text-sm">
+      <div className="grid gap-1.5 sm:grid-cols-[3fr_2fr]">
+        <DiagramPanel title="브라우저 DOM">
+          <div className="min-h-60 overflow-x-auto rounded-xs bg-background py-2 text-xs leading-6">
             {current.dom.map((line, index) => (
               <code
                 // biome-ignore lint/suspicious/noArrayIndexKey: 단계마다 고정된 줄 목록
@@ -83,7 +83,7 @@ export function StreamingBoundaryStepper() {
                 className={cn(
                   "block whitespace-pre border-l-2 px-3 font-mono",
                   line.isNew
-                    ? "border-seal-line bg-seal-surface text-ink-strong"
+                    ? "border-seal-line bg-seal-wash text-ink-strong"
                     : "border-transparent text-ink",
                   line.isHidden && "text-ink-muted",
                 )}
@@ -92,11 +92,10 @@ export function StreamingBoundaryStepper() {
               </code>
             ))}
           </div>
-        </section>
+        </DiagramPanel>
 
-        <section className="space-y-2">
-          <p className="font-semibold text-ink-muted text-xs">화면</p>
-          <div className="rounded-xs border border-line-subtle bg-paper-solid p-3 sm:min-h-60">
+        <DiagramPanel title="화면">
+          <div className="rounded-xs bg-background p-3 sm:min-h-60">
             <p className="font-bold text-ink-strong">상품 목록</p>
             {current.showsReviews ? (
               <ul className="mt-2 list-disc pl-4 text-ink text-xs">
@@ -106,17 +105,17 @@ export function StreamingBoundaryStepper() {
               <p className="mt-2 text-ink-muted text-xs">리뷰를 불러오는 중</p>
             )}
           </div>
-        </section>
+        </DiagramPanel>
       </div>
 
-      <section className="min-h-32 space-y-1 rounded-xs border border-line bg-paper-solid p-3 sm:min-h-24">
+      <DiagramPanel className="min-h-32 space-y-1 sm:min-h-24">
         <p className="font-semibold text-ink-strong text-xs">{current.title}</p>
         <p className="text-ink text-xs leading-relaxed">
           {current.description}
         </p>
-      </section>
+      </DiagramPanel>
 
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3 pt-1.5">
         <StepPlayerButtons
           isFirst={isFirst}
           isLast={isLast}

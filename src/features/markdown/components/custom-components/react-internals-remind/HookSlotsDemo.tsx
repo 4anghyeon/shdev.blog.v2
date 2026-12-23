@@ -1,4 +1,5 @@
 import { type CSSProperties, useState } from "react";
+import { DiagramPanel } from "#/features/markdown/components/custom-components/DiagramPanel";
 import { cn } from "#/shared/lib/tailwind";
 
 type RenderKind = "first" | "next";
@@ -142,9 +143,9 @@ const RENDERS: Record<
 };
 
 const MARK_CLASS: Record<Mark, string> = {
-  plain: "border-line text-ink",
+  plain: "border-transparent text-ink",
   match: "border-pigment-celadon text-pigment-celadon",
-  mismatch: "border-seal-line bg-seal-surface text-seal",
+  mismatch: "border-seal-line text-seal",
   unused: "border-pigment-ochre border-dashed text-pigment-ochre",
   skipped: "border-line-subtle border-dashed text-ink-faint",
 };
@@ -155,8 +156,8 @@ export function HookSlotsDemo() {
   const render = RENDERS[kind];
 
   return (
-    <div className="hanji space-y-4 rounded-xs border border-line bg-paper p-3 text-sm sm:p-5">
-      <div className="flex flex-wrap gap-1.5 text-xs">
+    <div className="space-y-1.5 text-sm">
+      <div className="flex flex-wrap gap-1.5 pb-1.5 text-xs">
         {(["first", "next"] as const).map((item) => (
           <button
             key={item}
@@ -165,8 +166,8 @@ export function HookSlotsDemo() {
             className={cn(
               "rounded-xs border px-2.5 py-1 transition-colors",
               kind === item
-                ? "border-ink-strong bg-paper-solid text-ink-strong"
-                : "border-line-subtle text-ink-faint hover:text-ink",
+                ? "border-ink-strong text-ink-strong"
+                : "border-transparent bg-ink-wash text-ink-faint hover:text-ink",
             )}
           >
             {RENDERS[item].tab}
@@ -174,11 +175,8 @@ export function HookSlotsDemo() {
         ))}
       </div>
 
-      <section className="space-y-2">
-        <p className="font-semibold text-ink-muted text-xs">
-          코드 (왼쪽 배지는 몇 번째 Hook 호출인지)
-        </p>
-        <div className="overflow-x-auto rounded-xs border border-line-subtle bg-paper-solid py-2 text-xs leading-6">
+      <DiagramPanel title="코드 (왼쪽 배지는 몇 번째 Hook 호출인지)">
+        <div className="overflow-x-auto rounded-xs bg-background py-2 text-xs leading-6">
           <div className="shiki min-w-max">
             {CODE_LINES.map((tokens, index) => {
               const badge = render.badges[index];
@@ -194,6 +192,7 @@ export function HookSlotsDemo() {
                         className={cn(
                           "rounded-xs border px-1.5 text-[10px] leading-4",
                           MARK_CLASS[badge.mark],
+                          badge.mark === "plain" && "border-line",
                         )}
                       >
                         {badge.label}
@@ -226,19 +225,16 @@ export function HookSlotsDemo() {
             })}
           </div>
         </div>
-      </section>
+      </DiagramPanel>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <section className="space-y-2">
-          <p className="font-semibold text-ink-muted text-xs">
-            React가 기억해 둔 값 (호출 순서대로)
-          </p>
+      <div className="grid gap-1.5 sm:grid-cols-2">
+        <DiagramPanel title="React가 기억해 둔 값 (호출 순서대로)">
           <ol className="space-y-1.5 text-xs">
             {render.hooks.map((hook, index) => (
               <li
                 key={hook.owner}
                 className={cn(
-                  "flex items-center gap-2 rounded-xs border bg-paper-solid px-2.5 py-1.5 transition-colors",
+                  "flex items-center gap-2 rounded-xs border bg-background px-2.5 py-1.5 transition-colors",
                   MARK_CLASS[hook.mark],
                 )}
               >
@@ -250,18 +246,15 @@ export function HookSlotsDemo() {
               </li>
             ))}
           </ol>
-        </section>
+        </DiagramPanel>
 
-        <section className="space-y-2">
-          <p className="font-semibold text-ink-muted text-xs">
-            컴포넌트 안에서 각 변수에 들어간 값
-          </p>
+        <DiagramPanel title="컴포넌트 안에서 각 변수에 들어간 값">
           <div className="space-y-1.5 text-xs">
             {render.variables.map((row) => (
               <div
                 key={row.label}
                 className={cn(
-                  "flex items-center justify-between rounded-xs border bg-paper-solid px-2.5 py-1.5 transition-colors",
+                  "flex items-center justify-between rounded-xs border bg-background px-2.5 py-1.5 transition-colors",
                   MARK_CLASS[row.mark],
                 )}
               >
@@ -270,20 +263,18 @@ export function HookSlotsDemo() {
               </div>
             ))}
           </div>
-        </section>
+        </DiagramPanel>
       </div>
 
-      <section
-        className={cn(
-          "min-h-40 space-y-1.5 rounded-xs border bg-paper-solid p-3 sm:min-h-28",
-          render.error ? "border-seal-line" : "border-line",
-        )}
+      <DiagramPanel
+        highlighted={render.error !== undefined}
+        className="min-h-40 space-y-1.5 sm:min-h-28"
       >
         <p className="text-ink text-xs leading-relaxed">{render.summary}</p>
         {render.error && (
           <p className="font-ubuntu-mono text-seal text-xs">{render.error}</p>
         )}
-      </section>
+      </DiagramPanel>
     </div>
   );
 }

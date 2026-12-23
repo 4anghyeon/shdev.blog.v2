@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
+import { DiagramPanel } from "#/features/markdown/components/custom-components/DiagramPanel";
 import { TapHint } from "#/features/markdown/components/custom-components/hicks-law/TapHint";
 import { cn } from "#/shared/lib/tailwind";
 
@@ -77,7 +78,7 @@ export function HiddenSettingDemo() {
   };
 
   return (
-    <div className="hanji flex flex-col items-center gap-6 rounded-xs border border-line bg-paper px-5 py-8 text-center">
+    <DiagramPanel className="flex flex-col items-center gap-6 space-y-0 px-5 py-8 text-center sm:px-5 sm:py-8">
       <p className="font-bold text-ink-strong text-xl">다크 모드를 켜 보세요</p>
       <div className="relative w-full max-w-xs">
         <div
@@ -131,7 +132,7 @@ export function HiddenSettingDemo() {
           </button>
         </>
       )}
-    </div>
+    </DiagramPanel>
   );
 }
 

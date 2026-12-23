@@ -16,11 +16,13 @@
   --color-line-subtle: var(--line-subtle);
   --color-wash: var(--wash);
   --color-wash-edge: var(--wash-edge);
+  --color-ink-wash: var(--ink-wash);
   --color-scrim: var(--scrim);
 
   --color-seal: var(--seal);
   --color-seal-line: var(--seal-line);
   --color-seal-surface: var(--seal-surface);
+  --color-seal-wash: var(--seal-wash);
   --color-seal-highlight: var(--seal-highlight);
   --color-seal-highlight-foreground: var(--seal-highlight-foreground);
 
@@ -49,11 +51,13 @@
     --line-subtle: color-mix(in oklab, var(--color-stone-300) 70%, transparent);
     --wash: color-mix(in oklab, var(--color-stone-200) 30%, transparent);
     --wash-edge: color-mix(in oklab, var(--color-stone-400) 35%, transparent);
+    --ink-wash: color-mix(in oklab, var(--color-stone-500) 9%, transparent);
     --scrim: color-mix(in oklab, var(--color-stone-900) 40%, transparent);
 
     --seal: var(--color-red-800);
     --seal-line: color-mix(in oklab, var(--color-red-700) 40%, transparent);
     --seal-surface: color-mix(in oklab, var(--color-red-50) 60%, transparent);
+    --seal-wash: color-mix(in oklab, var(--color-red-800) 6%, transparent);
     --seal-highlight: var(--color-red-100);
     --seal-highlight-foreground: var(--color-red-900);
 
@@ -86,10 +90,12 @@
     --line-subtle: color-mix(in oklab, var(--color-stone-600) 70%, transparent);
     --wash: color-mix(in oklab, var(--color-stone-100) 15%, transparent);
     --wash-edge: color-mix(in oklab, var(--color-stone-300) 30%, transparent);
+    --ink-wash: color-mix(in oklab, var(--color-stone-300) 7%, transparent);
 
     --seal: var(--color-red-300);
     --seal-line: color-mix(in oklab, var(--color-red-400) 40%, transparent);
     --seal-surface: color-mix(in oklab, var(--color-red-950) 40%, transparent);
+    --seal-wash: color-mix(in oklab, var(--color-red-300) 9%, transparent);
     --seal-highlight: color-mix(
       in oklab,
       var(--color-red-950) 60%,

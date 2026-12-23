@@ -1,6 +1,6 @@
-import { ChevronDown, ChevronRight, RotateCcw } from "lucide-react";
+import { ChevronRight, RotateCcw } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
-import { cn } from "#/shared/lib/tailwind";
+import { DiagramPanel } from "#/features/markdown/components/custom-components/DiagramPanel";
 
 type Step = { label: string; sub: string };
 
@@ -31,32 +31,14 @@ type StepGroupProps = {
 /** 단계 묶음을 화살표로 이어 한 줄로 보여준다 */
 function StepGroup({ title, steps, highlighted = false }: StepGroupProps) {
   return (
-    <section
-      className={cn(
-        "rounded-xs border p-3 sm:p-4",
-        highlighted ? "border-seal-line bg-seal-surface" : "border-line-subtle",
-      )}
-    >
-      <p
-        className={cn(
-          "mb-3 flex items-center gap-1 font-semibold text-xs",
-          highlighted ? "text-seal" : "text-ink-muted",
-        )}
-      >
-        {title}
-      </p>
+    <DiagramPanel title={title} highlighted={highlighted}>
       <div className="flex flex-col items-stretch gap-1.5 sm:flex-row">
         {steps.map((step, index) => (
           <Fragment key={step.label}>
             {index > 0 && (
               <ChevronRight className="size-4 shrink-0 rotate-90 self-center text-ink-faint sm:rotate-0" />
             )}
-            <div
-              className={cn(
-                "min-w-0 flex-1 rounded-xs border bg-paper-solid px-2 py-2 text-center",
-                highlighted ? "border-seal-line" : "border-line",
-              )}
-            >
+            <div className="min-w-0 flex-1 rounded-xs bg-background px-2 py-2.5 text-center">
               <p className="break-keep font-semibold text-ink-strong">
                 {step.label}
               </p>
@@ -65,18 +47,15 @@ function StepGroup({ title, steps, highlighted = false }: StepGroupProps) {
           </Fragment>
         ))}
       </div>
-    </section>
+    </DiagramPanel>
   );
 }
 
 /** React가 화면을 그리는 흐름을, 렌더에 쓰이는 재료와 렌더가 필요할 때마다 반복되는 구간, 서버 렌더링 구간으로 나눠 보여준다 */
 export function RenderFlowOverview() {
   return (
-    <div className="hanji space-y-2 rounded-xs border border-line bg-paper p-3 text-sm sm:p-5">
+    <div className="space-y-1.5 text-sm">
       <StepGroup title="화면을 그릴 재료" steps={BUILDING_BLOCKS} />
-      <div className="flex justify-center">
-        <ChevronDown className="size-4 text-ink-faint" />
-      </div>
       <StepGroup
         title={
           <>

@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "motion/react";
 import type { CSSProperties } from "react";
+import { DiagramPanel } from "#/features/markdown/components/custom-components/DiagramPanel";
 import { cn } from "#/shared/lib/tailwind";
 import { StepPlayerButtons } from "./StepPlayerButtons";
 import { useStepPlayer } from "./useStepPlayer";
@@ -386,10 +387,10 @@ function getOrders(step: number) {
 /** 순회 중인 Fiber의 상태에 맞는 행 스타일을 고른다 */
 function getRowClass(isCurrent: boolean, phase: Phase, isVisited: boolean) {
   if (isCurrent) {
-    return cn("bg-paper-solid text-ink-strong", PHASE_BORDER[phase]);
+    return cn("bg-background text-ink-strong", PHASE_BORDER[phase]);
   }
   if (isVisited) {
-    return "border-line-subtle text-ink";
+    return "border-transparent bg-background text-ink";
   }
   return "border-transparent text-ink-faint";
 }
@@ -398,10 +399,11 @@ type DomTreeProps = {
   id: string;
   created: Set<string>;
   justCreated: string | null;
+  isNested?: boolean;
 };
 
 /** 만들어진 DOM 노드를 부모 자식 관계대로 중첩해서 그린다 */
-function DomTree({ id, created, justCreated }: DomTreeProps) {
+function DomTree({ id, created, justCreated, isNested = false }: DomTreeProps) {
   const children = DOM_ORDER.filter(
     (childId) => DOM_NODES[childId].parent === id && created.has(childId),
   );
@@ -410,8 +412,9 @@ function DomTree({ id, created, justCreated }: DomTreeProps) {
   return (
     <div
       className={cn(
-        "rounded-xs border bg-paper-solid px-2 py-1",
-        id === justCreated ? "border-pigment-ochre" : "border-line-subtle",
+        "rounded-xs border px-2 py-1",
+        isNested ? "bg-ink-wash" : "bg-background",
+        id === justCreated ? "border-pigment-ochre" : "border-transparent",
       )}
     >
       <code className="text-ink-strong text-xs">{label}</code>
@@ -423,6 +426,7 @@ function DomTree({ id, created, justCreated }: DomTreeProps) {
               id={childId}
               created={created}
               justCreated={justCreated}
+              isNested
             />
           ))}
         </div>
@@ -459,9 +463,9 @@ export function FiberWorkLoopStepper() {
     current.phase === "complete" && current.id in DOM_NODES ? current.id : null;
 
   return (
-    <div className="hanji space-y-4 rounded-xs border border-line bg-paper p-3 text-sm sm:p-5">
-      <div className="grid gap-4 sm:grid-cols-[3fr_2fr]">
-        <section className="space-y-2">
+    <div className="space-y-1.5 text-sm">
+      <div className="grid gap-1.5 sm:grid-cols-[3fr_2fr]">
+        <DiagramPanel>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-semibold text-ink-muted text-xs">Fiber 트리</p>
             <div className="flex gap-3 text-xs">
@@ -508,7 +512,7 @@ export function FiberWorkLoopStepper() {
                         className={cn(
                           "flex size-5 items-center justify-center rounded-xs border",
                           order[phase] === undefined
-                            ? "border-line-subtle text-transparent"
+                            ? "border-transparent bg-ink-wash text-transparent"
                             : cn(PHASE_BORDER[phase], PHASE_TEXT[phase]),
                         )}
                       >
@@ -520,12 +524,9 @@ export function FiberWorkLoopStepper() {
               );
             })}
           </ul>
-        </section>
+        </DiagramPanel>
 
-        <section className="space-y-2">
-          <p className="font-semibold text-ink-muted text-xs">
-            만들어진 DOM 노드
-          </p>
+        <DiagramPanel title="만들어진 DOM 노드">
           <div className="min-h-40 space-y-1.5">
             {domRoots.length === 0 ? (
               <p className="text-ink-faint text-xs">아직 없다</p>
@@ -540,12 +541,11 @@ export function FiberWorkLoopStepper() {
               ))
             )}
           </div>
-        </section>
+        </DiagramPanel>
       </div>
 
-      <section className="space-y-2">
-        <p className="font-semibold text-ink-muted text-xs">예시 코드</p>
-        <div className="overflow-x-auto rounded-xs border border-line-subtle bg-paper-solid py-2 text-xs leading-5">
+      <DiagramPanel title="예시 코드">
+        <div className="overflow-x-auto rounded-xs bg-background py-2 text-xs leading-5">
           <div className="shiki min-w-max">
             {CODE_LINES.map((line, index) => {
               const isActive = index === activeLine;
@@ -557,7 +557,7 @@ export function FiberWorkLoopStepper() {
                     "block whitespace-pre border-l-2 px-3 font-mono",
                     isActive
                       ? cn(
-                          "bg-paper-hover text-ink-strong",
+                          "bg-ink-wash text-ink-strong",
                           PHASE_BORDER[current.phase],
                         )
                       : "border-transparent text-ink",
@@ -584,14 +584,9 @@ export function FiberWorkLoopStepper() {
             })}
           </div>
         </div>
-      </section>
+      </DiagramPanel>
 
-      <section
-        className={cn(
-          "min-h-24 space-y-1 rounded-xs border bg-paper-solid p-3",
-          PHASE_BORDER[current.phase],
-        )}
-      >
+      <DiagramPanel className="min-h-24 space-y-1">
         <p className="font-ubuntu-mono text-xs">
           <span className={PHASE_TEXT[current.phase]}>
             {PHASE_LABEL[current.phase]}
@@ -602,9 +597,9 @@ export function FiberWorkLoopStepper() {
         </p>
         <p className="text-ink text-xs leading-relaxed">{current.action}</p>
         <p className="text-ink-muted text-xs">다음: {current.move}</p>
-      </section>
+      </DiagramPanel>
 
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3 pt-1.5">
         <StepPlayerButtons
           isFirst={isFirst}
           isLast={isLast}

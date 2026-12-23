@@ -1,3 +1,5 @@
+import { DiagramPanel } from "#/features/markdown/components/custom-components/DiagramPanel";
+
 type NodeProps = {
   x: number;
   y: number;
@@ -17,8 +19,7 @@ function FiberNodeBox({ x, y, width, label }: NodeProps) {
         width={width}
         height={NODE_HEIGHT}
         rx={2}
-        className="fill-paper-solid stroke-line"
-        strokeWidth={1}
+        className="fill-background"
       />
       <text
         x={x}
@@ -61,7 +62,7 @@ const MARKERS = [
 /** ProductList 트리가 child, sibling, return 포인터로 연결된 모습을 보여준다 */
 export function FiberPointerTree() {
   return (
-    <div className="hanji space-y-4 rounded-xs border border-line bg-paper p-3 text-sm sm:p-5">
+    <DiagramPanel className="space-y-4">
       <svg
         viewBox="0 0 480 280"
         className="mx-auto block w-full max-w-130"
@@ -175,7 +176,7 @@ export function FiberPointerTree() {
         <FiberNodeBox x={360} y={220} width={160} label="ProductItem p2" />
       </svg>
 
-      <ul className="space-y-1 border-line-subtle border-t pt-3 text-ink-muted text-xs">
+      <ul className="space-y-1 text-ink-muted text-xs">
         {LEGEND.map((item) => (
           <li key={item.name}>
             <span className={`font-semibold ${item.className}`}>
@@ -189,6 +190,6 @@ export function FiberPointerTree() {
           있다
         </li>
       </ul>
-    </div>
+    </DiagramPanel>
   );
 }

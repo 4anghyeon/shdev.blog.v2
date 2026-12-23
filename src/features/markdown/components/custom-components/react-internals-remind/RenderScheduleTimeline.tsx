@@ -1,17 +1,15 @@
-import { cn } from "#/shared/lib/tailwind";
+import { DiagramPanel } from "#/features/markdown/components/custom-components/DiagramPanel";
 
 type Phase = {
   title: string;
-  lineClass: string;
-  titleClass: string;
+  isHighlighted?: boolean;
+  titleClass?: string;
   items: { label: string; desc: string }[];
 };
 
 const PHASES: Phase[] = [
   {
     title: "onChange 실행 중",
-    lineClass: "border-line",
-    titleClass: "text-ink-muted",
     items: [
       {
         label: "setQuery('ㅋ')",
@@ -25,8 +23,7 @@ const PHASES: Phase[] = [
   },
   {
     title: "핸들러가 끝난 직후 (마이크로태스크)",
-    lineClass: "border-seal-line",
-    titleClass: "text-seal",
+    isHighlighted: true,
     items: [
       {
         label: "루트 확인",
@@ -40,7 +37,6 @@ const PHASES: Phase[] = [
   },
   {
     title: "조금 뒤 (Scheduler 태스크)",
-    lineClass: "border-pigment-celadon",
     titleClass: "text-pigment-celadon",
     items: [
       {
@@ -54,17 +50,18 @@ const PHASES: Phase[] = [
 /** set 함수 호출부터 SyncLane 렌더, 트랜지션 렌더까지 일어나는 순서를 시간 흐름대로 보여준다 */
 export function RenderScheduleTimeline() {
   return (
-    <div className="hanji space-y-4 rounded-xs border border-line bg-paper p-3 text-sm sm:p-5">
+    <div className="space-y-1.5 text-sm">
       {PHASES.map((phase) => (
-        <section key={phase.title} className="space-y-2">
-          <p className={cn("font-semibold text-xs", phase.titleClass)}>
-            {phase.title}
-          </p>
-          <ol className={cn("space-y-2 border-l-2 pl-3", phase.lineClass)}>
+        <DiagramPanel
+          key={phase.title}
+          title={<span className={phase.titleClass}>{phase.title}</span>}
+          highlighted={phase.isHighlighted}
+        >
+          <ol className="space-y-1.5">
             {phase.items.map((item) => (
               <li
                 key={item.label}
-                className="rounded-xs border border-line bg-paper-solid px-3 py-2"
+                className="rounded-xs bg-background px-3 py-2"
               >
                 <code className="font-semibold text-ink-strong text-xs">
                   {item.label}
@@ -75,7 +72,7 @@ export function RenderScheduleTimeline() {
               </li>
             ))}
           </ol>
-        </section>
+        </DiagramPanel>
       ))}
     </div>
   );

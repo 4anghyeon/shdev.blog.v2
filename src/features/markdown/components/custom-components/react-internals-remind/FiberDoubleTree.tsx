@@ -1,5 +1,6 @@
 import { ArrowDown } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { DiagramPanel } from "#/features/markdown/components/custom-components/DiagramPanel";
 import { cn } from "#/shared/lib/tailwind";
 import { StepPlayerButtons } from "./StepPlayerButtons";
 import { useStepPlayer } from "./useStepPlayer";
@@ -122,24 +123,17 @@ function TreeBuffer({
   const isWorking = state.role === "workInProgress";
 
   return (
-    <section
-      className={cn(
-        "min-w-0 rounded-xs border p-2 transition-colors sm:p-3",
-        isCurrent && "border-seal-line bg-seal-surface",
-        isWorking && "border-pigment-indigo bg-paper-solid",
-        state.role === "previous" && "border-line-subtle bg-paper-solid",
-      )}
-    >
-      <div className="mb-2 flex flex-wrap items-center gap-1.5">
+    <DiagramPanel highlighted={isCurrent} className="p-2 sm:p-3">
+      <div className="flex flex-wrap items-center gap-1.5">
         <span className="font-semibold text-ink-strong text-xs">
           트리 {name}
         </span>
         <span
           className={cn(
-            "rounded-xs border px-1.5 py-0.5 font-ubuntu-mono text-[11px]",
-            isCurrent && "border-seal-line text-seal",
-            isWorking && "border-pigment-indigo text-pigment-indigo",
-            state.role === "previous" && "border-line-subtle text-ink-faint",
+            "rounded-xs bg-background px-1.5 py-0.5 font-ubuntu-mono text-[11px]",
+            isCurrent && "text-seal",
+            isWorking && "text-pigment-indigo",
+            state.role === "previous" && "text-ink-faint",
           )}
         >
           {ROLE_LABEL[state.role]}
@@ -159,10 +153,10 @@ function TreeBuffer({
                 animate={{ opacity: getNodeOpacity(state.role, isBuilt) }}
                 transition={{ duration: animate ? 0.3 : 0 }}
                 className={cn(
-                  "inline-block max-w-full truncate rounded-xs border px-1.5 py-1 font-ubuntu-mono text-[11px]",
+                  "inline-block max-w-full truncate rounded-xs px-1.5 py-1 font-ubuntu-mono text-[11px]",
                   isBuilt
-                    ? "border-line bg-paper-solid text-ink"
-                    : "border-line-subtle text-ink-faint",
+                    ? "bg-background text-ink"
+                    : "bg-ink-wash text-ink-faint",
                 )}
               >
                 {node.label}
@@ -171,7 +165,7 @@ function TreeBuffer({
           );
         })}
       </ul>
-    </section>
+    </DiagramPanel>
   );
 }
 
@@ -188,10 +182,10 @@ export function FiberDoubleTree() {
   const animate = !shouldReduceMotion;
 
   return (
-    <div className="hanji space-y-4 rounded-xs border border-line bg-paper p-3 text-sm sm:p-5">
+    <div className="space-y-1.5 text-sm">
       <div className="space-y-1">
         <div className="flex justify-center">
-          <span className="rounded-xs border border-line bg-paper-solid px-3 py-1.5 font-ubuntu-mono text-ink-strong text-xs">
+          <span className="rounded-xs bg-ink-wash px-3 py-1.5 font-ubuntu-mono text-ink-strong text-xs">
             FiberRoot
           </span>
         </div>
@@ -213,15 +207,12 @@ export function FiberDoubleTree() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 items-start gap-3">
+      <div className="grid grid-cols-2 items-start gap-1.5">
         <TreeBuffer name="A" state={current.trees.A} animate={animate} />
         <TreeBuffer name="B" state={current.trees.B} animate={animate} />
       </div>
 
-      <section className="rounded-xs border border-line bg-paper-solid p-3">
-        <p className="mb-2 font-semibold text-ink-muted text-xs">
-          화면에 보이는 결과 (트리 {current.rootPointsTo})
-        </p>
+      <DiagramPanel title={`화면에 보이는 결과 (트리 ${current.rootPointsTo})`}>
         <ul className="min-h-22 space-y-1">
           <AnimatePresence initial={false}>
             {SCREEN_ITEMS[screenVersion].map((item) => (
@@ -231,16 +222,16 @@ export function FiberDoubleTree() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: animate ? 0.3 : 0 }}
-                className="rounded-xs border border-line-subtle px-2 py-1 text-ink text-xs"
+                className="rounded-xs bg-background px-2 py-1 text-ink text-xs"
               >
                 {item}
               </motion.li>
             ))}
           </AnimatePresence>
         </ul>
-      </section>
+      </DiagramPanel>
 
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3 pt-1.5">
         <StepPlayerButtons
           isFirst={isFirst}
           isLast={isLast}

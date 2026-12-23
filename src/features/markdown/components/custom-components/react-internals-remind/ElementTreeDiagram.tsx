@@ -1,3 +1,4 @@
+import { DiagramPanel } from "#/features/markdown/components/custom-components/DiagramPanel";
 import { cn } from "#/shared/lib/tailwind";
 
 type ElementNodeProps = {
@@ -15,8 +16,8 @@ function ElementNode({ typeLabel, typeKind, elementKey }: ElementNodeProps) {
       className={cn(
         "w-fit rounded-xs border px-3 py-2 font-ubuntu-mono text-xs",
         isFunction
-          ? "border-pigment-celadon bg-paper-solid"
-          : "border-line bg-paper-solid",
+          ? "border-pigment-celadon bg-background"
+          : "border-transparent bg-background",
       )}
     >
       <p className="text-ink">
@@ -38,7 +39,7 @@ function ElementNode({ typeLabel, typeKind, elementKey }: ElementNodeProps) {
 /** ProductList가 반환하는 React 엘리먼트 트리를 type 종류별로 구분해 보여준다 */
 export function ElementTreeDiagram() {
   return (
-    <div className="hanji space-y-4 rounded-xs border border-line bg-paper p-3 text-sm sm:p-5">
+    <DiagramPanel className="space-y-4">
       <div>
         <ElementNode typeLabel="'ul'" typeKind="string" elementKey="null" />
         <ul className="mt-2 ml-5 space-y-2 border-line border-l pl-5">
@@ -55,16 +56,16 @@ export function ElementTreeDiagram() {
         </ul>
       </div>
 
-      <div className="flex flex-wrap gap-4 border-line-subtle border-t pt-3 text-ink-muted text-xs">
+      <div className="flex flex-wrap gap-4 text-ink-muted text-xs">
         <span className="flex items-center gap-1.5">
-          <span className="size-3 rounded-xs border border-line bg-paper-solid" />
+          <span className="size-3 rounded-xs bg-background" />
           문자열 type: HTML 태그
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="size-3 rounded-xs border border-pigment-celadon bg-paper-solid" />
+          <span className="size-3 rounded-xs border border-pigment-celadon bg-background" />
           함수 type: 컴포넌트 함수 참조
         </span>
       </div>
-    </div>
+    </DiagramPanel>
   );
 }

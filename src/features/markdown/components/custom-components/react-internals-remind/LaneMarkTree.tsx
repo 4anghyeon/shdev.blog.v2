@@ -1,3 +1,4 @@
+import { DiagramPanel } from "#/features/markdown/components/custom-components/DiagramPanel";
 import { cn } from "#/shared/lib/tailwind";
 
 type MarkNode = {
@@ -26,9 +27,7 @@ function MarkRow({ field, value }: MarkRowProps) {
     <div className="flex items-center justify-between gap-2 text-xs">
       <code className="text-ink-muted">{field}</code>
       {value ? (
-        <code className="rounded-xs border border-seal-line bg-seal-surface px-1 text-seal">
-          {value}
-        </code>
+        <code className="rounded-xs bg-seal-wash px-1 text-seal">{value}</code>
       ) : (
         <span className="text-ink-faint">비어 있음</span>
       )}
@@ -43,8 +42,8 @@ function MarkCard({ node }: { node: MarkNode }) {
   return (
     <div
       className={cn(
-        "w-full max-w-48 space-y-1 rounded-xs border bg-paper-solid px-3 py-2",
-        isMarked ? "border-seal-line" : "border-line",
+        "w-full max-w-48 space-y-1 rounded-xs border bg-background px-3 py-2",
+        isMarked ? "border-seal-line" : "border-transparent",
       )}
     >
       <p className="mb-1.5 font-semibold text-ink-strong">
@@ -64,7 +63,7 @@ function VerticalLine() {
 /** SearchBox에서 업데이트가 일어났을 때 Fiber 트리에 남는 lanes, childLanes 표시를 보여준다 */
 export function LaneMarkTree() {
   return (
-    <div className="hanji rounded-xs border border-line bg-paper p-3 text-sm sm:p-5">
+    <DiagramPanel className="space-y-0">
       <div className="flex justify-center">
         <MarkCard node={APP} />
       </div>
@@ -85,6 +84,6 @@ export function LaneMarkTree() {
           </p>
         </div>
       </div>
-    </div>
+    </DiagramPanel>
   );
 }

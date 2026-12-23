@@ -1,4 +1,5 @@
 import { memo, useState, useTransition } from "react";
+import { DiagramPanel } from "#/features/markdown/components/custom-components/DiagramPanel";
 
 const ITEM_COUNT = 200;
 const ITEM_RENDER_MS = 1.5;
@@ -66,7 +67,7 @@ export function TransitionSearchDemo() {
   };
 
   return (
-    <div className="hanji space-y-4 rounded-xs border border-line bg-paper p-5 text-sm">
+    <DiagramPanel className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <label className="flex items-center gap-2 text-ink text-xs">
           <input
@@ -86,7 +87,7 @@ export function TransitionSearchDemo() {
           value={query}
           onChange={(e) => handleChange(e.target.value)}
           placeholder="상품 검색"
-          className="w-full rounded-xs border border-line bg-paper-solid px-3 py-2 text-ink-strong outline-none focus:border-ink-faint"
+          className="w-full rounded-xs border border-line bg-background px-3 py-2 text-ink-strong outline-none focus:border-ink-faint"
         />
         <span
           className={
@@ -108,6 +109,6 @@ export function TransitionSearchDemo() {
       >
         <SlowProductList filter={filter} />
       </div>
-    </div>
+    </DiagramPanel>
   );
 }

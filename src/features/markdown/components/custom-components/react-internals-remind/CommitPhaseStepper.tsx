@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
+import { DiagramPanel } from "#/features/markdown/components/custom-components/DiagramPanel";
 import { cn } from "#/shared/lib/tailwind";
 import { StepPlayerButtons } from "./StepPlayerButtons";
 import { useStepPlayer } from "./useStepPlayer";
@@ -188,35 +189,31 @@ type StepPanelProps = {
   children: ReactNode;
 };
 
-/** 제목과 내용을 담는 영역. 이번 단계에서 바뀐 영역은 테두리와 배지로 표시한다 */
+/** 제목과 내용을 담는 영역. 이번 단계에서 바뀐 영역은 붉은빛 면과 배지로 표시한다 */
 function StepPanel({ title, badge, children }: StepPanelProps) {
   return (
-    <section
-      className={cn(
-        "space-y-2 rounded-xs border p-2.5 transition-colors duration-300",
-        badge ? "border-seal-line bg-seal-surface" : "border-line-subtle",
-      )}
-    >
+    <DiagramPanel highlighted={badge !== undefined}>
       <div className="flex min-h-5 items-center justify-between gap-2">
         <p className="font-semibold text-ink-muted text-xs">{title}</p>
         {badge && (
-          <span className="rounded-xs border border-seal-line bg-paper-solid px-1.5 py-0.5 text-[10px] text-seal">
+          <span className="rounded-xs bg-background px-1.5 py-0.5 text-[10px] text-seal">
             {badge}
           </span>
         )}
       </div>
       {children}
-    </section>
+    </DiagramPanel>
   );
 }
 
 type DomViewProps = {
   node: DomNode;
   version: Version;
+  isNested?: boolean;
 };
 
 /** DOM 노드를 부모 자식 관계대로 중첩해서 그린다. 지울 노드는 지우기 전에는 점선, 지운 뒤에는 흐리게 남겨 둔다 */
-function DomView({ node, version }: DomViewProps) {
+function DomView({ node, version, isNested = false }: DomViewProps) {
   const isGone = node.removed && version === "new";
 
   return (
@@ -224,8 +221,9 @@ function DomView({ node, version }: DomViewProps) {
       className={cn(
         "rounded-xs border px-2 py-1 transition-all duration-300",
         node.removed && !isGone && "border-seal-line border-dashed text-seal",
-        isGone && "border-line-subtle border-dashed text-ink-faint opacity-50",
-        !node.removed && "border-line-subtle bg-paper-solid text-ink-strong",
+        isGone && "border-line border-dashed text-ink-faint opacity-50",
+        !node.removed && "border-transparent text-ink-strong",
+        isNested ? "bg-ink-wash" : "bg-background",
       )}
     >
       <code className={cn("text-xs", isGone && "line-through")}>
@@ -234,7 +232,7 @@ function DomView({ node, version }: DomViewProps) {
       {node.children && (
         <div className="mt-1 space-y-1 pl-3">
           {node.children.map((child) => (
-            <DomView key={child.id} node={child} version={version} />
+            <DomView key={child.id} node={child} version={version} isNested />
           ))}
         </div>
       )}
@@ -251,7 +249,7 @@ function ScreenView({ version }: { version: Version }) {
   const goneClass = "text-ink-faint line-through opacity-50";
 
   return (
-    <div className="space-y-2 rounded-xs border border-line-subtle bg-paper-solid p-2.5 text-xs">
+    <div className="space-y-2 rounded-xs bg-background p-2.5 text-xs">
       <div className="rounded-xs border border-line px-2 py-1 text-ink-strong">
         무선
       </div>
@@ -294,8 +292,8 @@ export function CommitPhaseStepper() {
     current.rootCurrent === "new" ? "current" : "workInProgress";
 
   return (
-    <div className="hanji space-y-3 rounded-xs border border-line bg-paper p-3 text-sm sm:p-5">
-      <ol className="flex flex-wrap gap-1">
+    <div className="space-y-1.5 text-sm">
+      <ol className="flex flex-wrap gap-1 pb-1.5">
         {STEPS.map((item, index) => (
           <li key={item.phase}>
             <button
@@ -304,12 +302,8 @@ export function CommitPhaseStepper() {
               className={cn(
                 "rounded-xs border px-2 py-0.5 font-ubuntu-mono text-[11px] transition-colors",
                 index === step
-                  ? cn(
-                      "bg-paper-solid",
-                      TONE_BORDER[item.tone],
-                      TONE_TEXT[item.tone],
-                    )
-                  : "border-line-subtle text-ink-faint hover:text-ink",
+                  ? cn(TONE_BORDER[item.tone], TONE_TEXT[item.tone])
+                  : "border-transparent bg-ink-wash text-ink-faint hover:text-ink",
               )}
             >
               {item.phase}
@@ -329,10 +323,10 @@ export function CommitPhaseStepper() {
               <div
                 key={version}
                 className={cn(
-                  "relative rounded-xs border px-2 py-1.5 text-center transition-colors",
+                  "relative rounded-xs border bg-background px-2 py-1.5 text-center transition-colors",
                   isPointed
-                    ? "border-ink-strong bg-paper-solid text-ink-strong"
-                    : "border-line-subtle text-ink-faint",
+                    ? "border-ink-strong text-ink-strong"
+                    : "border-transparent text-ink-faint",
                 )}
               >
                 {version === "old" ? "이전 트리" : "새 트리"}
@@ -351,7 +345,7 @@ export function CommitPhaseStepper() {
         </div>
       </StepPanel>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-1.5 sm:grid-cols-2">
         <StepPanel
           title={`새 Fiber 트리 (${fiberRole})`}
           badge={current.changed.fiber}
@@ -365,14 +359,12 @@ export function CommitPhaseStepper() {
                   key={row.id}
                   style={{ marginLeft: `${row.depth * 14}px` }}
                   className={cn(
-                    "flex items-center gap-2 rounded-xs border px-2 py-1 transition-all duration-300",
+                    "flex items-center gap-2 rounded-xs border bg-background px-2 py-1 transition-all duration-300",
                     isActive
-                      ? cn(
-                          "bg-paper-solid text-ink-strong",
-                          TONE_BORDER[current.tone],
-                        )
-                      : "border-line-subtle bg-paper-solid text-ink",
+                      ? cn("text-ink-strong", TONE_BORDER[current.tone])
+                      : "border-transparent text-ink",
                     row.deleted && "border-dashed text-ink-faint",
+                    row.deleted && !isActive && "border-line",
                     isGone && "opacity-40",
                   )}
                 >
@@ -400,7 +392,7 @@ export function CommitPhaseStepper() {
           </ul>
         </StepPanel>
 
-        <div className="space-y-3">
+        <div className="space-y-1.5">
           <StepPanel title="DOM" badge={current.changed.dom}>
             <DomView node={DOM_TREE} version={current.dom} />
           </StepPanel>
@@ -432,19 +424,14 @@ export function CommitPhaseStepper() {
         </div>
       </div>
 
-      <section
-        className={cn(
-          "min-h-28 space-y-1 rounded-xs border bg-paper-solid p-3",
-          TONE_BORDER[current.tone],
-        )}
-      >
+      <DiagramPanel className="min-h-28 space-y-1">
         <p className={cn("font-ubuntu-mono text-xs", TONE_TEXT[current.tone])}>
           {current.phase}
         </p>
         <p className="text-ink text-xs leading-relaxed">{current.action}</p>
-      </section>
+      </DiagramPanel>
 
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3 pt-1.5">
         <StepPlayerButtons
           isFirst={isFirst}
           isLast={isLast}
