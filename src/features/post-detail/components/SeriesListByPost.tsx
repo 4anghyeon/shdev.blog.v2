@@ -1,7 +1,6 @@
 import { isNil } from "es-toolkit";
 import { SeriesPostList } from "#/features/series/components/SeriesPostList";
 import { getPostsBySeries } from "#/features/series/helper";
-import { BrushDivider } from "#/shared/components/BrushDivider";
 import { SERIES_ITEMS, type SeriesKey } from "#/shared/constant/series-itmes";
 import { cn } from "#/shared/lib/tailwind";
 
@@ -31,10 +30,11 @@ export function SeriesListByPost({ slug, series, className }: SeriesListProps) {
   return (
     <div
       className={cn(
-        "hanji grid grid-cols-1 gap-y-4 rounded-xs border border-line bg-paper p-4",
+        "relative isolate grid grid-cols-1 gap-y-6 overflow-hidden rounded-xs border border-line-subtle p-5",
         className,
       )}
     >
+      <SeriesLandscape />
       <div className="flex items-center gap-x-4">
         <img
           className="size-16 shrink-0 rounded-full border border-line object-cover"
@@ -46,8 +46,17 @@ export function SeriesListByPost({ slug, series, className }: SeriesListProps) {
           <p className="text-ink-muted text-sm">{description}</p>
         </div>
       </div>
-      <BrushDivider />
       <SeriesPostList posts={seriesPosts} currentSlug={slug} />
     </div>
+  );
+}
+
+/** 카드 아래쪽에 옅게 깔리는 산 능선 */
+function SeriesLandscape() {
+  return (
+    <div
+      aria-hidden="true"
+      className="mask-[linear-gradient(to_bottom,transparent,black_65%)] absolute inset-x-0 bottom-0 -z-1 h-32 bg-[url(/images/about-landscape-hero.webp)] bg-position-[78%_88%] bg-size-[max(170%,600px)_auto] bg-no-repeat opacity-80 dark:bg-[url(/images/about-landscape-hero-dark.webp)] dark:opacity-50"
+    />
   );
 }
