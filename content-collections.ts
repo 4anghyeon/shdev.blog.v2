@@ -1,10 +1,15 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { defineCollection, defineConfig } from "@content-collections/core";
 import matter from "gray-matter";
 import { z } from "zod";
 import { fetchOpenGraph } from "#/features/markdown/utils/open-graph";
-import { renderMarkdown } from "#/features/markdown/utils/render-markdown";
+import {
+  type MarkdownResult,
+  renderMarkdown,
+} from "#/features/markdown/utils/render-markdown";
 import { localeHelper } from "#/shared/helper/locale";
-import { blogPostSchema } from "#/shared/schema/blog-post";
+import { blogPostSchema, type PostSummary } from "#/shared/schema/blog-post";
 import relatedPostsData from "./.cache/related-posts/related-posts.gen.json";
 
 const relatedPosts = z
@@ -17,10 +22,47 @@ const relatedPosts = z
   )
   .parse(relatedPostsData);
 
-function extractFrontMatter(content: string) {
+const extractFrontMatter = (content: string) => {
   const { data, content: body, excerpt } = matter(content, { excerpt: true });
   return { data, body, excerpt: excerpt || "" };
-}
+};
+
+const POST_DATA_DIRECTORY = path.resolve(".content-collections/posts");
+
+/** 목록 화면이 본문까지 내려받지 않도록, 글 정보는 한 파일에 모으고 본문은 글마다 나눠 저장한다. */
+const writeSummariesAndBodies = async (
+  documents: (PostSummary & MarkdownResult)[],
+) => {
+  const bodyDirectory = path.join(POST_DATA_DIRECTORY, "bodies");
+  await mkdir(bodyDirectory, { recursive: true });
+
+  const summaries = documents.map(
+    (post): PostSummary => ({
+      slug: post.slug,
+      title: post.title,
+      description: post.description,
+      published: post.published,
+      updated: post.updated,
+      tags: post.tags,
+      series: post.series,
+      hero: post.hero,
+      relatedSlugs: post.relatedSlugs,
+    }),
+  );
+
+  await Promise.all([
+    writeFile(
+      path.join(POST_DATA_DIRECTORY, "summaries.json"),
+      JSON.stringify(summaries),
+    ),
+    ...documents.map(({ slug, markup, headings, references }) =>
+      writeFile(
+        path.join(bodyDirectory, `${slug}.json`),
+        JSON.stringify({ markup, headings, references }),
+      ),
+    ),
+  ]);
+};
 
 const posts = defineCollection({
   name: "posts",
@@ -68,6 +110,7 @@ const posts = defineCollection({
       ),
     };
   },
+  onSuccess: (documents) => writeSummariesAndBodies(documents),
 });
 
 export default defineConfig({
