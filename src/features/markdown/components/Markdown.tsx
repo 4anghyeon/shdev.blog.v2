@@ -21,18 +21,18 @@ import { cn } from "#/shared/lib/tailwind";
 const ALERT_TYPES = ["note", "tip", "important", "warning", "caution"] as const;
 
 const alertVariants = cva(
-  "my-4 rounded-xs px-4 py-3 [&>p]:first:mt-0 [&>p]:first:flex [&>p]:first:items-center [&>p]:first:gap-1.5 [&>p]:first:font-bold",
+  "before:mask-brush-frame relative my-6 p-4 before:pointer-events-none before:absolute before:-inset-[5px] [&>*]:last:mb-0 [&>p]:nth-2:mt-0 [&>p]:first:mt-0 [&>p]:first:mb-1.5 [&>p]:first:flex [&>p]:first:items-center [&>p]:first:gap-2 [&>p]:first:font-bold",
   {
     variants: {
       type: {
-        note: "hanji border-ink-faint border-l-2 bg-paper [&>p>svg]:fill-ink-strong [&>p]:first:text-ink-strong",
-        tip: "hanji border-pigment-celadon border-l-2 bg-paper [&>p>svg]:fill-pigment-celadon [&>p]:first:text-pigment-celadon",
+        note: "bg-ink/5 before:bg-ink/55 [&>p>svg]:fill-ink [&>p]:first:text-ink",
+        tip: "bg-pigment-celadon/5 before:bg-pigment-celadon/55 [&>p>svg]:fill-pigment-celadon [&>p]:first:text-pigment-celadon",
         important:
-          "hanji border-pigment-indigo border-l-2 bg-paper [&>p>svg]:fill-pigment-indigo [&>p]:first:text-pigment-indigo",
+          "bg-pigment-indigo/5 before:bg-pigment-indigo/55 [&>p>svg]:fill-pigment-indigo [&>p]:first:text-pigment-indigo",
         warning:
-          "hanji border-pigment-ochre border-l-2 bg-paper [&>p>svg]:fill-pigment-ochre [&>p]:first:text-pigment-ochre",
+          "bg-pigment-ochre/5 before:bg-pigment-ochre/55 [&>p>svg]:fill-pigment-ochre [&>p]:first:text-pigment-ochre",
         caution:
-          "hanji border-seal border-l-2 bg-paper [&>p>svg]:fill-seal [&>p]:first:text-seal",
+          "bg-seal/5 before:bg-seal/55 [&>p>svg]:fill-seal [&>p]:first:text-seal",
       },
     },
   },
