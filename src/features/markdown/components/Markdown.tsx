@@ -14,6 +14,10 @@ import { ExampleComponents } from "#/features/markdown/components/custom-compone
 import { MarkdownLink } from "#/features/markdown/components/MarkdownLink";
 import { SectionDivider } from "#/features/markdown/components/SectionDivider";
 import { ZoomableImage } from "#/features/markdown/components/ZoomableImage";
+import {
+  fitPostImageSize,
+  resolvePostImageSrc,
+} from "#/features/markdown/utils/post-image";
 import { BrushBorder } from "#/shared/components/BrushBorder";
 import { BrushDivider } from "#/shared/components/BrushDivider";
 import { cn } from "#/shared/lib/tailwind";
@@ -63,14 +67,6 @@ type MarkdownProps = {
 };
 
 export function Markdown({ markup, slug, className }: MarkdownProps) {
-  const resolveImageSrc = (src: string) => {
-    if (src.startsWith("/") || src.startsWith("http")) return src;
-
-    const filename = src.split("/").pop() ?? src;
-
-    return `/images/posts/${slug}/${filename}`;
-  };
-
   const options: HTMLReactParserOptions = {
     replace: (domNode) => {
       if (domNode instanceof Element) {
@@ -216,13 +212,18 @@ export function Markdown({ markup, slug, className }: MarkdownProps) {
         }
 
         if (domName === "img") {
-          const { title, ...attribs } = domNode.attribs;
-          const resolvedSrc = resolveImageSrc(attribs.src ?? "");
+          const { title, width, height, ...attribs } = domNode.attribs;
+          const resolvedSrc = resolvePostImageSrc(attribs.src ?? "", slug);
+          const size =
+            width && height
+              ? fitPostImageSize(Number(width), Number(height))
+              : { width, height };
           return (
             <figure className="my-3">
               <div className="hanji flex w-full items-center justify-center rounded-xs bg-paper p-2 lg:p-5">
                 <ZoomableImage
                   {...attribs}
+                  {...size}
                   loading="lazy"
                   className="max-h-100 rounded-xs bg-stone-50 shadow-lg shadow-stone-400/50 dark:bg-stone-100 dark:shadow-stone-950/50"
                   alt={attribs.alt}

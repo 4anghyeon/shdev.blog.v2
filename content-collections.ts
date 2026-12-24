@@ -78,7 +78,7 @@ const posts = defineCollection({
       markup,
       headings,
       references: extractedReferences,
-    } = await renderMarkdown(frontMatter.body);
+    } = await renderMarkdown(frontMatter.body, slug);
     const references = await Promise.all(
       extractedReferences.map(async (reference) => {
         if (!reference.url) return reference;
