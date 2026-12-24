@@ -60,6 +60,12 @@ const getTextContent = (node: Element["children"][number]): string => {
   return "";
 };
 
+/** 태그 이름에 해당하는 커스텀 컴포넌트의 이름을 찾는다. HTML을 파싱하면 태그 이름이 소문자로 바뀌므로 대소문자를 무시한다 */
+const findComponentName = (tagName: string) =>
+  Object.keys(ExampleComponents).find((key) => key.toLowerCase() === tagName) as
+    | keyof typeof ExampleComponents
+    | undefined;
+
 type MarkdownProps = {
   markup: string;
   slug: string;
@@ -143,15 +149,22 @@ export function Markdown({ markup, slug, className }: MarkdownProps) {
             );
           }
 
+          // 커스텀 컴포넌트는 div로 감싸는데, p 안에는 div를 넣을 수 없다
+          const hasComponent = domNode.children.some(
+            (child) =>
+              child instanceof Element && findComponentName(child.name),
+          );
+          const Paragraph = hasComponent ? "div" : "p";
+
           return (
-            <p
+            <Paragraph
               className={cn(
                 "leading-[1.6]",
                 isInListItem ? "mt-1 mb-0" : "mt-5 mb-3",
               )}
             >
               {domToReact(domNode.children as DOMNode[], options)}
-            </p>
+            </Paragraph>
           );
         }
 
@@ -350,13 +363,10 @@ export function Markdown({ markup, slug, className }: MarkdownProps) {
           );
         }
 
-        const componentName = Object.keys(ExampleComponents).find(
-          (key) => key.toLowerCase() === domName,
-        );
+        const componentName = findComponentName(domName);
 
         if (componentName) {
-          const Component =
-            ExampleComponents[componentName as keyof typeof ExampleComponents];
+          const Component = ExampleComponents[componentName];
           return (
             <div className="not-prose my-5">
               <Suspense>
