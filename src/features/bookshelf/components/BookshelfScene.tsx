@@ -242,7 +242,7 @@ function ShelfContents({
   scrollRef,
   spacerRef,
 }: ShelfContentsProps) {
-  use(loadBookFonts());
+  use(loadBookFonts(books));
   const size = useThree((state) => state.size);
   const layout = computeShelfLayout(books, getShelfArea(size));
   const pose = computeCameraPose(layout, size);
