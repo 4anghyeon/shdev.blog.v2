@@ -2,6 +2,7 @@ import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import type { DirectionalLight, DirectionalLightHelper } from "three";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { renderWhileVisible } from "#/features/markdown/utils/render-while-visible";
 
 export const DirectionalLightDemo = () => {
   const [intensity, setIntensity] = useState(0.5);
@@ -16,7 +17,6 @@ export const DirectionalLightDemo = () => {
   const controlsRef = useRef<OrbitControls>(null);
   const lightRef = useRef<DirectionalLight>(null);
   const helperRef = useRef<DirectionalLightHelper>(null);
-  const animFrameRef = useRef<number>(0);
 
   const handleIntensityChange = (e: ChangeEvent<HTMLInputElement>) => {
     setIntensity(parseFloat(e.target.value));
@@ -159,9 +159,7 @@ export const DirectionalLightDemo = () => {
     shadowHelper.visible = false;
     scene.add(shadowHelper);
 
-    const animate = () => {
-      animFrameRef.current = requestAnimationFrame(animate);
-
+    const renderFrame = () => {
       cube.rotation.x += 0.005;
       cube.rotation.y += 0.005;
 
@@ -176,7 +174,7 @@ export const DirectionalLightDemo = () => {
       renderer.render(scene, camera);
     };
 
-    animate();
+    const stopRendering = renderWhileVisible(renderer.domElement, renderFrame);
 
     const handleResize = () => {
       if (!mountRef.current || !renderer) return;
@@ -191,13 +189,15 @@ export const DirectionalLightDemo = () => {
     window.addEventListener("resize", handleResize);
 
     return () => {
-      cancelAnimationFrame(animFrameRef.current);
+      stopRendering();
+      controls.dispose();
       window.removeEventListener("resize", handleResize);
       if (mountRef.current) {
         mountRef.current.removeChild(renderer.domElement);
       }
       scene.clear();
       renderer.dispose();
+      renderer.forceContextLoss();
     };
   }, []);
 

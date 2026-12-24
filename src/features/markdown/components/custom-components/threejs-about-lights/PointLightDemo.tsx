@@ -2,6 +2,7 @@ import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import type { PointLight, PointLightHelper } from "three";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { renderWhileVisible } from "#/features/markdown/utils/render-while-visible";
 
 export const PointLightDemo = () => {
   const [intensity, setIntensity] = useState(1.0);
@@ -18,7 +19,6 @@ export const PointLightDemo = () => {
   const controlsRef = useRef<OrbitControls>(null);
   const lightRef = useRef<PointLight>(null);
   const helperRef = useRef<PointLightHelper>(null);
-  const animFrameRef = useRef<number>(0);
 
   const handleIntensityChange = (e: ChangeEvent<HTMLInputElement>) => {
     setIntensity(parseFloat(e.target.value));
@@ -295,9 +295,7 @@ export const PointLightDemo = () => {
     bulb.position.copy(pointLight.position);
     scene.add(bulb);
 
-    const animate = () => {
-      animFrameRef.current = requestAnimationFrame(animate);
-
+    const renderFrame = () => {
       torus.rotation.x += 0.01;
       torus.rotation.y += 0.01;
       box.rotation.y += 0.005;
@@ -309,7 +307,7 @@ export const PointLightDemo = () => {
       renderer.render(scene, camera);
     };
 
-    animate();
+    const stopRendering = renderWhileVisible(renderer.domElement, renderFrame);
 
     const handleResize = () => {
       if (!mountRef.current || !renderer) return;
@@ -324,13 +322,15 @@ export const PointLightDemo = () => {
     window.addEventListener("resize", handleResize);
 
     return () => {
-      cancelAnimationFrame(animFrameRef.current);
+      stopRendering();
+      controls.dispose();
       window.removeEventListener("resize", handleResize);
       if (mountRef.current) {
         mountRef.current.removeChild(renderer.domElement);
       }
       scene.clear();
       renderer.dispose();
+      renderer.forceContextLoss();
     };
   }, []);
 

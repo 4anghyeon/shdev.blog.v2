@@ -2,6 +2,7 @@ import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import type { SpotLight, SpotLightHelper } from "three";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { renderWhileVisible } from "#/features/markdown/utils/render-while-visible";
 
 export const SpotLightDemo = () => {
   const [intensity, setIntensity] = useState(1.0);
@@ -23,7 +24,6 @@ export const SpotLightDemo = () => {
   const lightRef = useRef<SpotLight>(null);
   const helperRef = useRef<SpotLightHelper>(null);
   const targetRef = useRef<THREE.Object3D>(null);
-  const animFrameRef = useRef<number>(0);
 
   // Convert angle from radians to degrees for display
   const angleDegrees = ((angle * 180) / Math.PI).toFixed(1);
@@ -299,9 +299,7 @@ export const SpotLightDemo = () => {
     scene.add(helper);
     helperRef.current = helper;
 
-    const animate = () => {
-      animFrameRef.current = requestAnimationFrame(animate);
-
+    const renderFrame = () => {
       dancer.rotation.y += 0.01;
 
       lightBulb.position.copy(spotLight.position);
@@ -315,7 +313,7 @@ export const SpotLightDemo = () => {
       renderer.render(scene, camera);
     };
 
-    animate();
+    const stopRendering = renderWhileVisible(renderer.domElement, renderFrame);
 
     const handleResize = () => {
       if (!mountRef.current || !renderer) return;
@@ -330,13 +328,15 @@ export const SpotLightDemo = () => {
     window.addEventListener("resize", handleResize);
 
     return () => {
-      cancelAnimationFrame(animFrameRef.current);
+      stopRendering();
+      controls.dispose();
       window.removeEventListener("resize", handleResize);
       if (mountRef.current) {
         mountRef.current.removeChild(renderer.domElement);
       }
       scene.clear();
       renderer.dispose();
+      renderer.forceContextLoss();
     };
   }, []);
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { renderWhileVisible } from "#/features/markdown/utils/render-while-visible";
 
 const loadTextures = (path: string) => {
   const loader = new THREE.TextureLoader();
@@ -39,7 +40,6 @@ const Shape3D = ({ materialType }: { materialType: string }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
-  const requestRef = useRef<number>(0);
   const controlsRef = useRef<OrbitControls | null>(null);
   const texturesRef = useRef<any>(null);
 
@@ -101,18 +101,11 @@ const Shape3D = ({ materialType }: { materialType: string }) => {
     const mesh = new THREE.Mesh(geometry, material);
     scene.add(mesh);
 
-    let isDisposed = false;
-
-    const animate = () => {
-      if (isDisposed) return;
-
-      requestRef.current = requestAnimationFrame(animate);
+    const stopRendering = renderWhileVisible(renderer.domElement, () => {
       mesh.rotation.y += 0.005;
       controls.update();
       renderer.render(scene, camera);
-    };
-
-    animate();
+    });
 
     const handleResize = () => {
       if (!containerRef.current || !renderer) return;
@@ -125,11 +118,7 @@ const Shape3D = ({ materialType }: { materialType: string }) => {
     window.addEventListener("resize", handleResize);
 
     return () => {
-      isDisposed = true;
-
-      if (requestRef.current) {
-        cancelAnimationFrame(requestRef.current);
-      }
+      stopRendering();
 
       if (controlsRef.current) {
         controlsRef.current.dispose();

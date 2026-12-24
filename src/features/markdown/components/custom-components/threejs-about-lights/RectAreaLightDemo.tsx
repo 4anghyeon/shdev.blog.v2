@@ -2,6 +2,7 @@ import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RectAreaLightHelper } from "three/addons/helpers/RectAreaLightHelper.js";
+import { renderWhileVisible } from "#/features/markdown/utils/render-while-visible";
 
 export const RectAreaLightDemo = () => {
   const [intensity, setIntensity] = useState(5.0);
@@ -10,7 +11,6 @@ export const RectAreaLightDemo = () => {
   const [height, setHeight] = useState(2);
 
   const mountRef = useRef<HTMLDivElement>(null);
-  const animFrameRef = useRef<number>(0);
   const sceneRef = useRef<{
     scene: THREE.Scene;
     camera: THREE.PerspectiveCamera;
@@ -128,17 +128,16 @@ export const RectAreaLightDemo = () => {
       helper,
     };
 
-    const animate = () => {
+    const renderFrame = () => {
       if (!sceneRef.current) return;
 
-      animFrameRef.current = requestAnimationFrame(animate);
       sceneRef.current.controls.update();
       sceneRef.current.renderer.render(
         sceneRef.current.scene,
         sceneRef.current.camera,
       );
     };
-    animate();
+    const stopRendering = renderWhileVisible(renderer.domElement, renderFrame);
 
     const handleResize = () => {
       if (!mountRef.current || !sceneRef.current) return;
@@ -153,13 +152,15 @@ export const RectAreaLightDemo = () => {
     window.addEventListener("resize", handleResize);
 
     return () => {
-      cancelAnimationFrame(animFrameRef.current);
+      stopRendering();
+      controls.dispose();
       window.removeEventListener("resize", handleResize);
       if (mountRef.current && sceneRef.current) {
         mountRef.current.removeChild(sceneRef.current.renderer.domElement);
       }
       sceneRef.current?.scene.clear();
-      sceneRef.current?.renderer.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
 
       sceneRef.current = null;
     };
