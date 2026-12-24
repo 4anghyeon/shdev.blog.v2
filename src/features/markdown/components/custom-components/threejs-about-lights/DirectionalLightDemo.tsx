@@ -2,6 +2,7 @@ import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import type { DirectionalLight, DirectionalLightHelper } from "three";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { DemoCanvas } from "#/features/markdown/components/custom-components/DemoCanvas";
 import { renderWhileVisible } from "#/features/markdown/utils/render-while-visible";
 
 export const DirectionalLightDemo = () => {
@@ -240,7 +241,7 @@ export const DirectionalLightDemo = () => {
         <span className="mb-2 font-bold text-lg text-white">
           DirectionalLight 데모
         </span>
-        <div ref={mountRef} className="mb-4 h-64 w-full rounded"></div>
+        <DemoCanvas ref={mountRef} className="mb-4 h-64" />
 
         <div className="grid grid-cols-1 gap-4 text-white md:grid-cols-2">
           <div>

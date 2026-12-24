@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { DemoCanvas } from "#/features/markdown/components/custom-components/DemoCanvas";
 import { renderWhileVisible } from "#/features/markdown/utils/render-while-visible";
 
 const createMaterials = (color: number) => ({
@@ -134,7 +135,7 @@ const Shape3D = ({
 
   return (
     <div className="flex flex-col items-center">
-      <div className="h-full w-full" ref={containerRef} />
+      <DemoCanvas ref={containerRef} className="aspect-square" />
       <p className="mt-2 text-center font-semibold text-sm">{`Mesh${materialType}Material`}</p>
     </div>
   );

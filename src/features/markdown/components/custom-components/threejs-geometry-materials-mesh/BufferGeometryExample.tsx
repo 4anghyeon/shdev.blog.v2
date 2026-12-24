@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { DemoCanvas } from "#/features/markdown/components/custom-components/DemoCanvas";
 import { renderWhileVisible } from "#/features/markdown/utils/render-while-visible";
 
 export const BufferGeometryExample = () => {
@@ -69,7 +70,7 @@ export const BufferGeometryExample = () => {
 
   return (
     <div className="my-2 flex w-full justify-center">
-      <div className="w-full max-w-100" ref={ref}></div>
+      <DemoCanvas ref={ref} className="h-75 max-w-100" />
     </div>
   );
 };

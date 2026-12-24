@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { DemoCanvas } from "#/features/markdown/components/custom-components/DemoCanvas";
 import { renderWhileVisible } from "#/features/markdown/utils/render-while-visible";
 
 const Shape3D = ({ createGeometry }: any) => {
@@ -110,7 +111,7 @@ const Shape3D = ({ createGeometry }: any) => {
 
   return (
     <div className="flex flex-col items-center">
-      <div className="h-full w-full" ref={containerRef} />
+      <DemoCanvas ref={containerRef} className="aspect-square" />
     </div>
   );
 };

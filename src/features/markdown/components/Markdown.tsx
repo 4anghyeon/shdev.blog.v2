@@ -11,6 +11,7 @@ import { AnchorCopyButton } from "#/features/markdown/components/AnchorCopyButto
 import { Blockquote } from "#/features/markdown/components/BlockQuote";
 import { CodeBlock } from "#/features/markdown/components/CodeBlock";
 import { ExampleComponents } from "#/features/markdown/components/custom-components/example-components";
+import { ExampleSkeletons } from "#/features/markdown/components/custom-components/example-skeletons";
 import { MarkdownLink } from "#/features/markdown/components/MarkdownLink";
 import { SectionDivider } from "#/features/markdown/components/SectionDivider";
 import { ZoomableImage } from "#/features/markdown/components/ZoomableImage";
@@ -369,7 +370,7 @@ export function Markdown({ markup, slug, className }: MarkdownProps) {
           const Component = ExampleComponents[componentName];
           return (
             <div className="not-prose my-5">
-              <Suspense>
+              <Suspense fallback={ExampleSkeletons[componentName]}>
                 {/*@ts-ignore*/}
                 <Component
                   {...domNode.attribs}
