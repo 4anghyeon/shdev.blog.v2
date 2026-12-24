@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { defineCollection, defineConfig } from "@content-collections/core";
 import matter from "gray-matter";
@@ -27,7 +27,28 @@ const extractFrontMatter = (content: string) => {
   return { data, body, excerpt: excerpt || "" };
 };
 
+const renderedPosts = new Map<
+  string,
+  { body: string; result: Promise<MarkdownResult> }
+>();
+
+/** 글 본문을 HTML로 변환한다. 글 하나만 저장해도 모든 글의 변환이 다시 실행되므로, 본문이 그대로면 이전 결과를 다시 쓴다. */
+const renderPost = (body: string, slug: string) => {
+  const rendered = renderedPosts.get(slug);
+  if (rendered?.body === body) return rendered.result;
+
+  const result = renderMarkdown(body, slug);
+  renderedPosts.set(slug, { body, result });
+  return result;
+};
+
 const POST_DATA_DIRECTORY = path.resolve(".content-collections/posts");
+
+/** 내용이 달라졌을 때만 파일을 쓴다. 그대로인 파일까지 다시 쓰면 개발 서버가 모두 바뀐 것으로 보고 화면을 갱신한다. */
+const writeFileIfChanged = async (filePath: string, content: string) => {
+  const current = await readFile(filePath, "utf8").catch(() => null);
+  if (current !== content) await writeFile(filePath, content);
+};
 
 /** 목록 화면이 본문까지 내려받지 않도록, 글 정보는 한 파일에 모으고 본문은 글마다 나눠 저장한다. */
 const writeSummariesAndBodies = async (
@@ -51,12 +72,12 @@ const writeSummariesAndBodies = async (
   );
 
   await Promise.all([
-    writeFile(
+    writeFileIfChanged(
       path.join(POST_DATA_DIRECTORY, "summaries.json"),
       JSON.stringify(summaries),
     ),
     ...documents.map(({ slug, markup, headings, references }) =>
-      writeFile(
+      writeFileIfChanged(
         path.join(bodyDirectory, `${slug}.json`),
         JSON.stringify({ markup, headings, references }),
       ),
@@ -78,7 +99,7 @@ const posts = defineCollection({
       markup,
       headings,
       references: extractedReferences,
-    } = await renderMarkdown(frontMatter.body, slug);
+    } = await renderPost(frontMatter.body, slug);
     const references = await Promise.all(
       extractedReferences.map(async (reference) => {
         if (!reference.url) return reference;
