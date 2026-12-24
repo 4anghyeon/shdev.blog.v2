@@ -31,7 +31,19 @@ const config = defineConfig({
         filter: ({ path }) => !path.includes("#") && !path.includes("?"),
       },
     }),
-    nitro(),
+    nitro({
+      routeRules: {
+        "/fonts/**": {
+          headers: { "cache-control": "public, max-age=31536000, immutable" },
+        },
+        "/images/**": {
+          headers: {
+            "cache-control":
+              "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        },
+      },
+    }),
     contentCollections(),
     viteReact({
       babel: {
