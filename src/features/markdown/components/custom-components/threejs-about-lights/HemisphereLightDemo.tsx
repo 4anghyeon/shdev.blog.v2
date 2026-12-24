@@ -2,6 +2,8 @@ import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import type { HemisphereLight, HemisphereLightHelper } from "three";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { DemoCanvas } from "#/features/markdown/components/custom-components/DemoCanvas";
+import { renderWhileVisible } from "#/features/markdown/utils/render-while-visible";
 
 export const HemisphereLightDemo = () => {
   const [intensity, setIntensity] = useState(1.0);
@@ -16,7 +18,6 @@ export const HemisphereLightDemo = () => {
   const controlsRef = useRef<OrbitControls>(null);
   const lightRef = useRef<HemisphereLight>(null);
   const helperRef = useRef<HemisphereLightHelper>(null);
-  const animFrameRef = useRef<number>(0);
 
   const handleIntensityChange = (e: ChangeEvent<HTMLInputElement>) => {
     setIntensity(parseFloat(e.target.value));
@@ -248,13 +249,12 @@ export const HemisphereLightDemo = () => {
     sunLight.shadow.camera.bottom = -20;
     scene.add(sunLight);
 
-    const animate = () => {
-      animFrameRef.current = requestAnimationFrame(animate);
+    const renderFrame = () => {
       controls.update();
       renderer.render(scene, camera);
     };
 
-    animate();
+    const stopRendering = renderWhileVisible(renderer.domElement, renderFrame);
 
     const handleResize = () => {
       if (!mountRef.current || !renderer) return;
@@ -269,13 +269,15 @@ export const HemisphereLightDemo = () => {
     window.addEventListener("resize", handleResize);
 
     return () => {
-      cancelAnimationFrame(animFrameRef.current);
+      stopRendering();
+      controls.dispose();
       window.removeEventListener("resize", handleResize);
       if (mountRef.current) {
         mountRef.current.removeChild(renderer.domElement);
       }
       scene.clear();
       renderer.dispose();
+      renderer.forceContextLoss();
     };
   }, []);
 
@@ -334,7 +336,7 @@ export const HemisphereLightDemo = () => {
         <span className="mb-2 font-bold text-lg text-white">
           HemisphereLight 데모
         </span>
-        <div ref={mountRef} className="mb-4 h-64 w-full rounded"></div>
+        <DemoCanvas ref={mountRef} className="mb-4 h-64" />
 
         <div className="grid grid-cols-1 gap-4 text-white md:grid-cols-2">
           <div>

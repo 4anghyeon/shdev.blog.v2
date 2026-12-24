@@ -17,6 +17,7 @@ import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
+import { rehypeImageSize } from "#/features/markdown/utils/rehype-image-size";
 import {
   type MarkdownReference,
   rehypeReferences,
@@ -34,7 +35,10 @@ export type MarkdownResult = {
   references: Array<MarkdownReference>;
 };
 
-export async function renderMarkdown(content: string): Promise<MarkdownResult> {
+export async function renderMarkdown(
+  content: string,
+  slug: string,
+): Promise<MarkdownResult> {
   const headings: Array<MarkdownHeading> = [];
   const references: Array<MarkdownReference> = [];
 
@@ -67,6 +71,7 @@ export async function renderMarkdown(content: string): Promise<MarkdownResult> {
       ],
     })
     .use(rehypeRaw)
+    .use(rehypeImageSize, { slug })
     .use(() => (tree) => {
       visit(tree, "element", (node: Element) => {
         if (node.tagName !== "blockquote") return;

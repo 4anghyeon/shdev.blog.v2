@@ -2,6 +2,8 @@ import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import type { AmbientLight } from "three";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { DemoCanvas } from "#/features/markdown/components/custom-components/DemoCanvas";
+import { renderWhileVisible } from "#/features/markdown/utils/render-while-visible";
 
 export const AmbientLightDemo = () => {
   const [ambientIntensity, setAmbientIntensity] = useState(0.3);
@@ -10,7 +12,6 @@ export const AmbientLightDemo = () => {
   const mountRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<OrbitControls>(null);
   const ambientLightRef = useRef<AmbientLight>(null);
-  const animFrameRef = useRef<number>(0);
 
   const handleIntensityChange = (e: ChangeEvent<HTMLInputElement>) => {
     setAmbientIntensity(parseFloat(e.target.value));
@@ -101,12 +102,11 @@ export const AmbientLightDemo = () => {
     const ambientLight = new THREE.AmbientLight(ambientColor, ambientIntensity);
     scene.add(ambientLight);
 
-    function animate() {
-      animFrameRef.current = requestAnimationFrame(animate);
+    const renderFrame = () => {
       renderer.render(scene, camera);
-    }
+    };
 
-    animate();
+    const stopRendering = renderWhileVisible(renderer.domElement, renderFrame);
 
     ambientLightRef.current = ambientLight;
 
@@ -123,13 +123,15 @@ export const AmbientLightDemo = () => {
     window.addEventListener("resize", handleResize);
 
     return () => {
-      cancelAnimationFrame(animFrameRef.current);
+      stopRendering();
+      controls.dispose();
       window.removeEventListener("resize", handleResize);
       if (mountRef.current) {
         mountRef.current.removeChild(renderer.domElement);
       }
       scene.clear();
       renderer.dispose();
+      renderer.forceContextLoss();
     };
   }, []);
 
@@ -151,7 +153,7 @@ export const AmbientLightDemo = () => {
         <span className="mb-2 font-bold text-lg text-white">
           AmbientLight 데모
         </span>
-        <div ref={mountRef} className="mb-4 h-64 w-full rounded"></div>
+        <DemoCanvas ref={mountRef} className="mb-4 h-64" />
         <div className="flex flex-col gap-4 text-white">
           <div>
             <span className="mb-1 block text-sm">

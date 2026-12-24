@@ -16,3 +16,8 @@ export const blogPostSchema = z.object({
 export type BlogPost = z.infer<typeof blogPostSchema> & {
   slug: string;
 };
+
+/** 목록과 링크에 쓰는, 본문을 뺀 글 정보 */
+export type PostSummary = Omit<BlogPost, "content"> & {
+  relatedSlugs: string[];
+};

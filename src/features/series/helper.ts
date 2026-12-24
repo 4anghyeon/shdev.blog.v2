@@ -1,7 +1,7 @@
-import { allPosts } from "content-collections";
 import { groupBy } from "es-toolkit/array";
+import { postSummaries } from "#/shared/lib/posts";
 
 export const getPostsBySeries = () => {
-  const allPostWithSeries = allPosts.filter((post) => post.series);
+  const allPostWithSeries = postSummaries.filter((post) => post.series);
   return groupBy(allPostWithSeries, (post) => post.series ?? "");
 };

@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { allPosts } from "content-collections";
 import { groupBy } from "es-toolkit/array";
 import { PageContainer } from "#/composites/layout/PageContainer";
 import { PostListItem } from "#/features/post-list/components/PostListItem";
@@ -7,6 +6,7 @@ import { YearNavigation } from "#/features/post-list/components/YearNavigation";
 import { Badge } from "#/shared/components/Badge";
 import { BlogMeta } from "#/shared/constant/metadata";
 import { headHelper } from "#/shared/helper/head";
+import { postSummaries } from "#/shared/lib/posts";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/")({
 });
 
 function App() {
-  const sortedPosts = allPosts.sort(
+  const sortedPosts = postSummaries.sort(
     (a, b) => new Date(b.published).getTime() - new Date(a.published).getTime(),
   );
 

@@ -6,13 +6,19 @@ import parse, {
   type HTMLReactParserOptions,
 } from "html-react-parser";
 import { ChevronRight } from "lucide-react";
+import { Suspense } from "react";
 import { AnchorCopyButton } from "#/features/markdown/components/AnchorCopyButton";
 import { Blockquote } from "#/features/markdown/components/BlockQuote";
 import { CodeBlock } from "#/features/markdown/components/CodeBlock";
-import { ExampleComponents } from "#/features/markdown/components/custom-components";
+import { ExampleComponents } from "#/features/markdown/components/custom-components/example-components";
+import { ExampleSkeletons } from "#/features/markdown/components/custom-components/example-skeletons";
 import { MarkdownLink } from "#/features/markdown/components/MarkdownLink";
 import { SectionDivider } from "#/features/markdown/components/SectionDivider";
 import { ZoomableImage } from "#/features/markdown/components/ZoomableImage";
+import {
+  fitPostImageSize,
+  resolvePostImageSrc,
+} from "#/features/markdown/utils/post-image";
 import { BrushBorder } from "#/shared/components/BrushBorder";
 import { BrushDivider } from "#/shared/components/BrushDivider";
 import { cn } from "#/shared/lib/tailwind";
@@ -32,7 +38,7 @@ const alertVariants = cva(
         warning:
           "bg-pigment-ochre/5 before:bg-pigment-ochre/55 [&>p>svg]:fill-pigment-ochre [&>p]:first:text-pigment-ochre",
         caution:
-          "border-l-2 bg-paper bg-seal/5 before:bg-seal/55 [&>p>svg]st:text-seal",
+          "border-l-2 bg-paper bg-seal/5 before:bg-seal/55 [&>p>svg]:fill-seal [&>p]:first:text-seal",
       },
     },
   },
@@ -55,6 +61,12 @@ const getTextContent = (node: Element["children"][number]): string => {
   return "";
 };
 
+/** 태그 이름에 해당하는 커스텀 컴포넌트의 이름을 찾는다. HTML을 파싱하면 태그 이름이 소문자로 바뀌므로 대소문자를 무시한다 */
+const findComponentName = (tagName: string) =>
+  Object.keys(ExampleComponents).find((key) => key.toLowerCase() === tagName) as
+    | keyof typeof ExampleComponents
+    | undefined;
+
 type MarkdownProps = {
   markup: string;
   slug: string;
@@ -62,14 +74,6 @@ type MarkdownProps = {
 };
 
 export function Markdown({ markup, slug, className }: MarkdownProps) {
-  const resolveImageSrc = (src: string) => {
-    if (src.startsWith("/") || src.startsWith("http")) return src;
-
-    const filename = src.split("/").pop() ?? src;
-
-    return `/images/posts/${slug}/${filename}`;
-  };
-
   const options: HTMLReactParserOptions = {
     replace: (domNode) => {
       if (domNode instanceof Element) {
@@ -146,15 +150,22 @@ export function Markdown({ markup, slug, className }: MarkdownProps) {
             );
           }
 
+          // 커스텀 컴포넌트는 div로 감싸는데, p 안에는 div를 넣을 수 없다
+          const hasComponent = domNode.children.some(
+            (child) =>
+              child instanceof Element && findComponentName(child.name),
+          );
+          const Paragraph = hasComponent ? "div" : "p";
+
           return (
-            <p
+            <Paragraph
               className={cn(
                 "leading-[1.6]",
                 isInListItem ? "mt-1 mb-0" : "mt-5 mb-3",
               )}
             >
               {domToReact(domNode.children as DOMNode[], options)}
-            </p>
+            </Paragraph>
           );
         }
 
@@ -215,13 +226,18 @@ export function Markdown({ markup, slug, className }: MarkdownProps) {
         }
 
         if (domName === "img") {
-          const { title, ...attribs } = domNode.attribs;
-          const resolvedSrc = resolveImageSrc(attribs.src ?? "");
+          const { title, width, height, ...attribs } = domNode.attribs;
+          const resolvedSrc = resolvePostImageSrc(attribs.src ?? "", slug);
+          const size =
+            width && height
+              ? fitPostImageSize(Number(width), Number(height))
+              : { width, height };
           return (
             <figure className="my-3">
               <div className="hanji flex w-full items-center justify-center rounded-xs bg-paper p-2 lg:p-5">
                 <ZoomableImage
                   {...attribs}
+                  {...size}
                   loading="lazy"
                   className="max-h-100 rounded-xs bg-stone-50 shadow-lg shadow-stone-400/50 dark:bg-stone-100 dark:shadow-stone-950/50"
                   alt={attribs.alt}
@@ -333,7 +349,7 @@ export function Markdown({ markup, slug, className }: MarkdownProps) {
 
         if (domName === "td") {
           return (
-            <td className="text-nowrap border-line-subtle border-b px-3 py-2 text-ink text-sm">
+            <td className="text-nowrap border-line-subtle border-b px-3 py-2 text-ink text-sm [&_img]:max-w-none">
               {domToReact(domNode.children as DOMNode[], options)}
             </td>
           );
@@ -348,19 +364,21 @@ export function Markdown({ markup, slug, className }: MarkdownProps) {
           );
         }
 
-        const componentName = Object.keys(ExampleComponents).find(
-          (key) => key.toLowerCase() === domName,
-        );
+        const componentName = findComponentName(domName);
 
         if (componentName) {
-          const Component =
-            ExampleComponents[componentName as keyof typeof ExampleComponents];
+          const Component = ExampleComponents[componentName];
           return (
             <div className="not-prose my-5">
-              {/*@ts-ignore*/}
-              <Component {...domNode.attribs} className={domNode.attribs.class}>
-                {domToReact(domNode.children as DOMNode[], options)}
-              </Component>
+              <Suspense fallback={ExampleSkeletons[componentName]}>
+                {/*@ts-ignore*/}
+                <Component
+                  {...domNode.attribs}
+                  className={domNode.attribs.class}
+                >
+                  {domToReact(domNode.children as DOMNode[], options)}
+                </Component>
+              </Suspense>
             </div>
           );
         }

@@ -1,3 +1,4 @@
+import { NACRE_ACTIVE_ATTRIBUTE } from "#/features/glass-effect/helper/nacre-active";
 import {
   type BubbleRect,
   NacreRenderer,
@@ -11,10 +12,6 @@ const SCROLL_LIGHT_PERIOD_PX = 300;
 const DEFAULT_LIGHT = { x: -0.4, y: 0.6 };
 const HEAD_SELECTOR = '[data-glass-highlight="head"]';
 const TAIL_SELECTOR = '[data-glass-highlight="tail"]';
-const ACTIVE_ATTRIBUTE = "data-nacre-active";
-
-/** WebGL 버블이 그려지는 중인 컨테이너. 이때 DOM 버블은 숨기고 위치 측정용으로만 쓴다 */
-export const NACRE_ACTIVE_SELECTOR = `[${ACTIVE_ATTRIBUTE}]`;
 
 const EMPTY_RECT: BubbleRect = { x: 0, y: 0, width: 0, height: 0 };
 
@@ -66,7 +63,7 @@ export function createNacreScene(canvas: HTMLCanvasElement): NacreScene {
   };
 
   const setActive = (isActive: boolean) => {
-    container?.toggleAttribute(ACTIVE_ATTRIBUTE, isActive);
+    container?.toggleAttribute(NACRE_ACTIVE_ATTRIBUTE, isActive);
   };
 
   const measure = (selector: string, canvasRect: DOMRect): BubbleRect => {

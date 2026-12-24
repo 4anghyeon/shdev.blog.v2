@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "tailwind-animations";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 @import "./color.css";
 @import "./brush.css";
 
@@ -11,14 +12,6 @@
 }
 
 /* Font Faces */
-@font-face {
-  font-family: "Pretendard Variable";
-  src: url("/fonts/PretendardVariable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
 @font-face {
   font-family: "Source Sans 3";
   src: url("/fonts/SourceSans3-VariableFont_wght.ttf") format("truetype");

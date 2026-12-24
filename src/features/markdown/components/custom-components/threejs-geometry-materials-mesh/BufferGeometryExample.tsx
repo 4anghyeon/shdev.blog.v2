@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { DemoCanvas } from "#/features/markdown/components/custom-components/DemoCanvas";
+import { renderWhileVisible } from "#/features/markdown/utils/render-while-visible";
 
 export const BufferGeometryExample = () => {
   const ref = useRef<HTMLDivElement>(null);
@@ -19,7 +21,7 @@ export const BufferGeometryExample = () => {
 
     ref.current.appendChild(renderer.domElement);
 
-    new OrbitControls(camera, renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
 
     const geometry = new THREE.BufferGeometry();
     const vertices = new Float32Array([
@@ -43,12 +45,9 @@ export const BufferGeometryExample = () => {
 
     scene.add(mesh);
 
-    function animate() {
-      requestAnimationFrame(animate);
+    const stopRendering = renderWhileVisible(renderer.domElement, () => {
       renderer.render(scene, camera);
-    }
-
-    animate();
+    });
 
     const handleResize = () => {
       if (!ref.current) return;
@@ -58,9 +57,12 @@ export const BufferGeometryExample = () => {
     window.addEventListener("resize", handleResize);
 
     return () => {
+      stopRendering();
+      controls.dispose();
       geometry.dispose();
       material.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       ref.current?.removeChild(renderer.domElement);
       window.removeEventListener("resize", handleResize);
     };
@@ -68,7 +70,7 @@ export const BufferGeometryExample = () => {
 
   return (
     <div className="my-2 flex w-full justify-center">
-      <div className="w-full max-w-100" ref={ref}></div>
+      <DemoCanvas ref={ref} className="h-75 max-w-100" />
     </div>
   );
 };

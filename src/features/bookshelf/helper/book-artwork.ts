@@ -25,13 +25,15 @@ const FOIL_MASK_PALETTE: ArtworkPalette = {
   ink: "#ffffff",
 };
 
-/** 캔버스에 글자를 그리기 전에 블로그 본문 폰트를 불러온다. */
-export const loadBookFonts = once(() =>
-  Promise.all([
-    document.fonts.load(`800 40px ${FONT_FAMILY}`),
-    document.fonts.load(`500 40px ${FONT_FAMILY}`),
-  ]),
-);
+/** 캔버스에 글자를 그리기 전에, 책 제목과 저자에 쓰인 글자의 본문 폰트를 불러온다. */
+export const loadBookFonts = once((books: readonly BookItem[]) => {
+  const text = books.map((book) => book.title + book.author).join("");
+
+  return Promise.all([
+    document.fonts.load(`800 40px ${FONT_FAMILY}`, text),
+    document.fonts.load(`500 40px ${FONT_FAMILY}`, text),
+  ]);
+});
 
 const wrapText = (
   context: CanvasRenderingContext2D,

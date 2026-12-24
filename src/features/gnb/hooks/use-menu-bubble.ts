@@ -8,7 +8,7 @@ import {
   useSpring,
 } from "motion/react";
 import { useLayoutEffect, useRef, useState } from "react";
-import { NACRE_ACTIVE_SELECTOR } from "#/features/glass-effect/helper/nacre-scene";
+import { NACRE_ACTIVE_SELECTOR } from "#/features/glass-effect/helper/nacre-active";
 import {
   type BubbleRect,
   measureItem,

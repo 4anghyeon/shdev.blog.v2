@@ -1,13 +1,13 @@
 import { Journal } from "iconoir-react/regular";
 import { SeriesPostList } from "#/features/series/components/SeriesPostList";
 import { Badge } from "#/shared/components/Badge";
-import type { BlogPost } from "#/shared/schema/blog-post";
+import type { PostSummary } from "#/shared/schema/blog-post";
 
 interface SeriesListItemProps {
   title: string;
   description: string;
   imageUrl: string;
-  posts: BlogPost[];
+  posts: PostSummary[];
 }
 
 export function SeriesListItem({

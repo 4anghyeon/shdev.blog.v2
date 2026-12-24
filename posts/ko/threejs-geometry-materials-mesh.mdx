@@ -125,7 +125,7 @@ Material에는 다양한 Map을 사용하여 객체의 외관을 더욱 사실�
 
 ```typescript
 const textureLoader = new THREE.TextureLoader();
-const colorTexture = textureLoader.load('hangyodon.avif');
+const colorTexture = textureLoader.load('pikachu.avif');
 
 const material = new THREE.MeshStandardMaterial({
     map: colorTexture
@@ -139,7 +139,7 @@ const material = new THREE.MeshStandardMaterial({
 표면의 디테일을 표현하는 맵이다.
 
 ```typescript
-const normalTexture = textureLoader.load('hangyodon.avif');
+const normalTexture = textureLoader.load('pikachu.avif');
 
 const material = new THREE.MeshStandardMaterial({
     normalMap: normalTexture,
@@ -154,7 +154,7 @@ const material = new THREE.MeshStandardMaterial({
 표면의 거칠기를 제어하는 맵이다. MeshStandardMaterial에서 사용된다.
 
 ```typescript
-const roughnessTexture = textureLoader.load('hangyodon.avif');
+const roughnessTexture = textureLoader.load('pikachu.avif');
 
 const material = new THREE.MeshStandardMaterial({
     roughnessMap: roughnessTexture,

@@ -34,6 +34,8 @@ const modalStyles = cva(
 export function ZoomableImage({
   className,
   alt,
+  width,
+  height,
   ...attribs
 }: ImgHTMLAttributes<HTMLImageElement>) {
   const [rotation, setRotation] = useState(0);
@@ -49,6 +51,8 @@ export function ZoomableImage({
         <img
           {...attribs}
           alt={alt}
+          width={width}
+          height={height}
           className={cn("transition-opacity hover:opacity-90", className)}
         />
       </Button>

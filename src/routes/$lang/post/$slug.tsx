@@ -4,7 +4,6 @@ import {
   notFound,
   redirect,
 } from "@tanstack/react-router";
-import { allPosts } from "content-collections";
 import { EditPencil } from "iconoir-react/regular";
 import KatexCss from "katex/dist/katex.min.css?url";
 import { Suspense, useEffect } from "react";
@@ -22,6 +21,7 @@ import { References } from "#/features/post-detail/components/References";
 import { RelatedPosts } from "#/features/post-detail/components/RelatedPosts";
 import { SeriesListByPost } from "#/features/post-detail/components/SeriesListByPost";
 import { TableOfContents } from "#/features/post-detail/components/TableOfContents";
+import { loadPostBody } from "#/features/post-detail/helper/load-post-body";
 import { usePostStore } from "#/features/post-detail/post-store";
 import { ViewCount } from "#/features/post-views/components/ViewCount";
 import { BrushBorder } from "#/shared/components/BrushBorder";
@@ -30,6 +30,7 @@ import { DEFAULT_LANG, isSupportedLang } from "#/shared/constant/lang";
 import { BlogMeta } from "#/shared/constant/metadata";
 import { dateHelper } from "#/shared/helper/date";
 import { headHelper } from "#/shared/helper/head";
+import { postSummaries } from "#/shared/lib/posts";
 
 export const Route = createFileRoute("/$lang/post/$slug")({
   validateSearch: z.object({
@@ -47,12 +48,19 @@ export const Route = createFileRoute("/$lang/post/$slug")({
     }
   },
   loader: async ({ params }) => {
-    const post = allPosts.find((p) => p.slug === params.slug);
-    if (!post) {
+    const post = postSummaries.find((p) => p.slug === params.slug);
+    const body = await loadPostBody(params.slug);
+    if (!post || !body) {
       throw notFound();
     }
 
-    const sortedPosts = allPosts.sort(
+    // 정적으로 가져오면 데모 목록이 모든 페이지가 받는 번들에 들어간다
+    const { preloadExamples } = await import(
+      "#/features/markdown/utils/preload-examples"
+    );
+    await preloadExamples(body.markup);
+
+    const sortedPosts = postSummaries.sort(
       (a, b) =>
         new Date(b.published).getTime() - new Date(a.published).getTime(),
     );
@@ -75,7 +83,7 @@ export const Route = createFileRoute("/$lang/post/$slug")({
         : null;
 
     const related = post.relatedSlugs.flatMap((relatedSlug) => {
-      const relatedPost = allPosts.find((p) => p.slug === relatedSlug);
+      const relatedPost = postSummaries.find((p) => p.slug === relatedSlug);
       return relatedPost
         ? [
             {
@@ -89,7 +97,7 @@ export const Route = createFileRoute("/$lang/post/$slug")({
 
     return {
       post,
-      markup: post.markup,
+      ...body,
       slug: post.slug,
       prev,
       next,
@@ -171,7 +179,8 @@ export const Route = createFileRoute("/$lang/post/$slug")({
 });
 
 function BlogPost() {
-  const { post, markup, slug, prev, next, related } = Route.useLoaderData();
+  const { post, markup, headings, references, slug, prev, next, related } =
+    Route.useLoaderData();
   const { lang } = Route.useParams();
   const setTitle = usePostStore((state) => state.setTitle);
 
@@ -232,7 +241,7 @@ function BlogPost() {
           className="mb-14"
         />
         <Markdown markup={markup} slug={slug} className="prose" />
-        <References items={post.references} />
+        <References items={references} />
         <PostEndSeal key={slug} />
         <RelatedPosts posts={related} />
         <SeriesListByPost
@@ -246,7 +255,7 @@ function BlogPost() {
           <GiscusComment />
         </ClientOnly>
         <Suspense>
-          <TableOfContents headings={post.headings} />
+          <TableOfContents headings={headings} />
         </Suspense>
       </article>
     </PageContainer>
