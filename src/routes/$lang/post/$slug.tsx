@@ -54,6 +54,12 @@ export const Route = createFileRoute("/$lang/post/$slug")({
       throw notFound();
     }
 
+    // 정적으로 가져오면 데모 목록이 모든 페이지가 받는 번들에 들어간다
+    const { preloadExamples } = await import(
+      "#/features/markdown/utils/preload-examples"
+    );
+    await preloadExamples(body.markup);
+
     const sortedPosts = postSummaries.sort(
       (a, b) =>
         new Date(b.published).getTime() - new Date(a.published).getTime(),
