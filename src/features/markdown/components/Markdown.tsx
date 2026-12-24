@@ -10,7 +10,7 @@ import { Suspense } from "react";
 import { AnchorCopyButton } from "#/features/markdown/components/AnchorCopyButton";
 import { Blockquote } from "#/features/markdown/components/BlockQuote";
 import { CodeBlock } from "#/features/markdown/components/CodeBlock";
-import { ExampleComponents } from "#/features/markdown/components/custom-components";
+import { ExampleComponents } from "#/features/markdown/components/custom-components/example-components";
 import { MarkdownLink } from "#/features/markdown/components/MarkdownLink";
 import { SectionDivider } from "#/features/markdown/components/SectionDivider";
 import { ZoomableImage } from "#/features/markdown/components/ZoomableImage";
