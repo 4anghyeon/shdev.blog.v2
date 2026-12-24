@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import type { PopularPost } from "#/features/post-views/hooks/use-popular-posts";
 import { SearchItemLink } from "#/features/search/components/SearchItemLink";
-import type { PagefindResult } from "#/features/search/hooks/use-pagefind";
+import type { PagefindResult } from "#/features/search/helper/pagefind";
 import { DEFAULT_LANG } from "#/shared/constant/lang";
 
 interface SearchContentProps {

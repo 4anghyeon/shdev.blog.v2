@@ -1,5 +1,5 @@
 import { ChevronUp, Command, Search as SearchIcon } from "lucide-react";
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, DialogTrigger } from "react-aria-components";
 import { SearchModal } from "#/features/search/components/SearchModal";
 import { useUserAgent } from "#/shared/hooks/use-user-agent";
@@ -33,9 +33,7 @@ export function SearchButton() {
           <ShortcutIcon size={12} /> K
         </span>
       </Button>
-      <Suspense>
-        <SearchModal />
-      </Suspense>
+      <SearchModal />
     </DialogTrigger>
   );
 }
