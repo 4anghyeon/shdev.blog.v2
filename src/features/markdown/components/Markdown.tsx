@@ -349,7 +349,7 @@ export function Markdown({ markup, slug, className }: MarkdownProps) {
 
         if (domName === "td") {
           return (
-            <td className="text-nowrap border-line-subtle border-b px-3 py-2 text-ink text-sm">
+            <td className="text-nowrap border-line-subtle border-b px-3 py-2 text-ink text-sm [&_img]:max-w-none">
               {domToReact(domNode.children as DOMNode[], options)}
             </td>
           );
