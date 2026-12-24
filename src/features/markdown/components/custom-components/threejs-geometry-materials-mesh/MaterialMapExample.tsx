@@ -5,12 +5,17 @@ import { renderWhileVisible } from "#/features/markdown/utils/render-while-visib
 
 const loadTextures = (path: string) => {
   const loader = new THREE.TextureLoader();
+  const color = loader.load(`${path}/pikachu.avif`);
+  // 구의 보이는 면은 절반뿐이라, 두 번 반복해야 그림 한 장이 잘리지 않고 앞면에 들어온다
+  color.wrapS = THREE.RepeatWrapping;
+  color.repeat.x = 2;
+
   return {
-    color: loader.load(`${path}/hangyodon.avif`),
-    normal: loader.load(`${path}/hangyodon.avif`),
-    roughness: loader.load(`${path}/hangyodon.avif`),
-    ao: loader.load(`${path}/hangyodon.avif`),
-    height: loader.load(`${path}/hangyodon.avif`),
+    color,
+    normal: loader.load(`${path}/pikachu.avif`),
+    roughness: loader.load(`${path}/pikachu.avif`),
+    ao: loader.load(`${path}/pikachu.avif`),
+    height: loader.load(`${path}/pikachu.avif`),
   };
 };
 
