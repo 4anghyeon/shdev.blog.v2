@@ -6,6 +6,7 @@ import parse, {
   type HTMLReactParserOptions,
 } from "html-react-parser";
 import { ChevronRight } from "lucide-react";
+import { Suspense } from "react";
 import { AnchorCopyButton } from "#/features/markdown/components/AnchorCopyButton";
 import { Blockquote } from "#/features/markdown/components/BlockQuote";
 import { CodeBlock } from "#/features/markdown/components/CodeBlock";
@@ -357,10 +358,15 @@ export function Markdown({ markup, slug, className }: MarkdownProps) {
             ExampleComponents[componentName as keyof typeof ExampleComponents];
           return (
             <div className="not-prose my-5">
-              {/*@ts-ignore*/}
-              <Component {...domNode.attribs} className={domNode.attribs.class}>
-                {domToReact(domNode.children as DOMNode[], options)}
-              </Component>
+              <Suspense>
+                {/*@ts-ignore*/}
+                <Component
+                  {...domNode.attribs}
+                  className={domNode.attribs.class}
+                >
+                  {domToReact(domNode.children as DOMNode[], options)}
+                </Component>
+              </Suspense>
             </div>
           );
         }
